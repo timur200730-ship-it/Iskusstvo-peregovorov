@@ -1032,7 +1032,7 @@ document.addEventListener("click",e=>{
  const nav=e.target.closest("[data-view]");if(nav){setView(nav.dataset.view);return;}
  const mod=e.target.closest("[data-module]");if(mod){openModule(Number(mod.dataset.module));return;}
  const lesson=e.target.closest("[data-lesson]");if(lesson){openLesson(lesson.dataset.lesson);return;}
- const themeChoice=e.target.closest("[data-theme-choice]");if(themeChoice){state.profile.theme=themeChoice.dataset.themeChoice;saveState();render();toast("Цветовая схема изменена");return;}
+ const themeChoice=e.target.closest("[data-theme-choice]");if(themeChoice){state.profile.theme=themeChoice.dataset.themeChoice;if(saveState()){render();toast("Цветовая схема изменена");}return;}
  const action=e.target.closest("[data-action]");if(!action)return;
  const a=action.dataset.action;
  if(a==="about-author")setView("about");
@@ -1040,18 +1040,18 @@ document.addEventListener("click",e=>{
  if(a==="go-learn")setView("learn");
  if(a==="go-tools")setView("tools");
  if(a==="go-slides")setView("slides");
- if(a==="format-workshop"){state.profile.format="workshop";saveState();toast("Формат практикума выбран");setView("learn")}
- if(a==="format-self"){state.profile.format="self";saveState();toast("Самостоятельный формат выбран");setView("learn")}
- if(a==="save-lesson"){const key=action.dataset.key;state.notes[key]=document.getElementById("lessonNote").value;saveState();toast("Заметка сохранена")}
- if(a==="toggle-done"){const key=action.dataset.key;state.done=state.done.includes(key)?state.done.filter(x=>x!==key):[...state.done,key];saveState();render();toast("Прогресс обновлён")}
- if(a==="save-general"){state.generalNote=document.getElementById("generalNote").value;saveState();toast("Запись сохранена")}
+ if(a==="format-workshop"){state.profile.format="workshop";if(saveState()){toast("Формат практикума выбран");setView("learn")}}
+ if(a==="format-self"){state.profile.format="self";if(saveState()){toast("Самостоятельный формат выбран");setView("learn")}}
+ if(a==="save-lesson"){const key=action.dataset.key;state.notes[key]=document.getElementById("lessonNote").value;if(saveState())toast("Заметка сохранена")}
+ if(a==="toggle-done"){const key=action.dataset.key;state.done=state.done.includes(key)?state.done.filter(x=>x!==key):[...state.done,key];if(saveState()){render();toast("Прогресс обновлён")}}
+ if(a==="save-general"){state.generalNote=document.getElementById("generalNote").value;if(saveState())toast("Запись сохранена")}
  if(a==="export-notes")exportJSON("moi-zametki-peregovory.json",{notes:state.notes,generalNote:state.generalNote});
- if(a==="save-profile"){state.profile.name=document.getElementById("profileName").value;state.profile.format=document.getElementById("profileFormat").value;saveState();toast("Профиль сохранён")}
+ if(a==="save-profile"){state.profile.name=document.getElementById("profileName").value;state.profile.format=document.getElementById("profileFormat").value;if(saveState())toast("Профиль сохранён")}
  if(a==="export-all")exportJSON("backup-peregovory.json",state);
  if(a==="import-all")document.getElementById("backupFile")?.click();
  if(a==="copy-output")copyToolOutput(action.dataset.outputId);
  if(a==="save-output")saveToolOutput(action.dataset.outputId);
- if(a==="reset-progress"){if(confirm("Сбросить отметки о пройденных уроках? Заметки останутся.")){state.done=[];saveState();render();toast("Прогресс сброшен")}}
+ if(a==="reset-progress"){if(confirm("Сбросить отметки о пройденных уроках? Заметки останутся.")){state.done=[];if(saveState()){render();toast("Прогресс сброшен")}}}
  if(a==="build-map"){const v=[["Моя позиция",val("myPos")],["Мой интерес",val("myInt")],["Позиция другой стороны",val("theirPos")],["Возможный интерес другой стороны",val("theirInt")],["Общая цель",val("sharedInt")]];showOut("mapOut",v)}
  if(a==="build-prep"){showOut("prepOut",[["Цель",val("prepGoal")],["Факты и критерии",val("prepFacts")],["Границы и гибкость",val("prepLimits")],["Варианты",val("prepOptions")]])}
  if(a==="build-batna"){showOut("batnaOut",[["Альтернативы",val("batnaList")],["Лучшая альтернатива",val("batnaBest")],["Что проверить",val("batnaCheck")]])}
