@@ -115,6 +115,7 @@ function render(){
  if(currentView==="tools") app.innerHTML=toolsView();
  if(currentView==="notes") app.innerHTML=notesView();
  if(currentView==="profile") app.innerHTML=profileView();
+ if(currentView==="about") app.innerHTML=aboutView();
  bindDynamic();
 }
 function homeView(){
@@ -123,7 +124,7 @@ function homeView(){
   <div class="eyebrow">Центр Притяжения • авторский практикум</div>
   <h1>Искусство эффективных <span class="gold">переговоров</span></h1>
   <div class="lead">От противостояния к партнёрству. Интерактивный учебник, практические тренажёры и личный инструментарий переговорщика.</div>
-  <div class="author-credit">Автор и ведущий практикума — <strong>Тимур Хайретдинов</strong></div>
+  <div class="author-credit">Автор и ведущий практикума — <strong>Тимур Хайретдинов</strong></div><button class="author-more" data-action="about-author">Об авторе →</button>
   <div class="actions"><button class="btn" data-action="go-learn">Продолжить обучение →</button><button class="btn secondary" data-action="go-tools">Открыть инструменты</button></div>
   <div class="progress"><span style="width:${pct}%"></span></div><p class="small">Ваш учебный прогресс: ${pct}% • сохраняется на этом устройстве</p>
  </section>
@@ -966,8 +967,46 @@ function notesView(){
  return `<div class="eyebrow">Личное пространство</div><h2>Мои записи</h2><p class="lead">Заметки хранятся на этом устройстве. Для важных материалов периодически копируйте их в свой документ.</p><section class="card"><h3>Свободные заметки</h3><textarea id="generalNote" placeholder="Идеи, выводы, фразы, которые хочу запомнить...">${esc(state.generalNote||"")}</textarea><div class="actions"><button class="btn" data-action="save-general">Сохранить</button><button class="btn secondary" data-action="export-notes">Экспортировать записи</button></div></section><div class="section-head"><div><h2>Заметки по урокам</h2><p>${entries.length} сохранённых записей</p></div></div>${entries.length?entries.map(([k,v])=>{const [mi,li]=k.split("-").map(Number);const m=modules.find(x=>x.id===mi);return `<div class="note-item"><b>${esc(m?.lessons[li]?.[0]||k)}</b><p>${esc(v).replace(/\\n/g,"<br>")}</p><small>Модуль ${mi}</small></div>`}).join(""):`<div class="empty">Пока нет заметок по урокам. Откройте урок и запишите свои выводы.</div>`}`;
 }
 function profileView(){
- return `<div class="eyebrow">Ваш учебный профиль</div><h2>Мой прогресс</h2><section class="card"><div class="card-top"><h3>Обучение</h3><span class="pill">${progress()}%</span></div><div class="progress"><span style="width:${progress()}%"></span></div><p>${state.done.length} из ${allLessons().length} уроков отмечено как пройденные.</p><div class="field"><label>Как к вам обращаться (необязательно)</label><input id="profileName" value="${esc(state.profile.name||"")}" placeholder="Ваше имя"></div><div class="field"><label>Формат обучения</label><select id="profileFormat"><option value="self" ${state.profile.format==="self"?"selected":""}>Самостоятельно</option><option value="workshop" ${state.profile.format==="workshop"?"selected":""}>С ведущим на практикуме</option><option value="both" ${state.profile.format==="both"?"selected":""}>Оба формата</option></select></div><div class="field"><label>Цветовая схема приложения</label><div class="theme-picker"><button class="theme-choice ${state.profile.theme==="dark"?"selected":""}" data-theme-choice="dark"><span class="theme-swatch swatch-dark"></span><b>Тёмная</b><small>Исходная</small></button><button class="theme-choice ${state.profile.theme==="emerald"?"selected":""}" data-theme-choice="emerald"><span class="theme-swatch swatch-emerald"></span><b>Изумрудная</b><small>Глубокая зелень</small></button><button class="theme-choice ${state.profile.theme==="light"?"selected":""}" data-theme-choice="light"><span class="theme-swatch swatch-light"></span><b>Светлая</b><small>Дневной режим</small></button></div></div><button class="btn" data-action="save-profile">Сохранить профиль</button></section><section class="card" style="margin-top:14px"><div class="eyebrow">Об авторе</div><h3>Тимур Хайретдинов</h3><p>Автор и ведущий практикума «Искусство эффективных переговоров: от противостояния к партнёрству».</p><p class="small">Центр Притяжения • Образовательные практики</p></section><section class="card" style="margin-top:14px"><h3>Данные, установка и офлайн-режим</h3><p>После первого открытия с интернетом приложение сохраняет оболочку, уроки, слайды и рабочую тетрадь для дальнейшего использования офлайн. Прогресс, заметки и тема сохраняются на этом устройстве. При очистке данных браузера они могут быть удалены. Облачной синхронизации между устройствами пока нет.</p><p class="small">iPhone: откройте приложение в Safari → «Поделиться» → «На экран Домой». Android: используйте кнопку установки в верхней панели или пункт «Установить приложение» в меню браузера.</p><div class="actions"><button class="btn secondary" data-action="export-all">Скачать резервную копию</button><button class="btn ghost" data-action="reset-progress">Сбросить прогресс</button></div></section>`;
+ return `<div class="eyebrow">Ваш учебный профиль</div><h2>Мой прогресс</h2><section class="card"><div class="card-top"><h3>Обучение</h3><span class="pill">${progress()}%</span></div><div class="progress"><span style="width:${progress()}%"></span></div><p>${state.done.length} из ${allLessons().length} уроков отмечено как пройденные.</p><div class="field"><label>Как к вам обращаться (необязательно)</label><input id="profileName" value="${esc(state.profile.name||"")}" placeholder="Ваше имя"></div><div class="field"><label>Формат обучения</label><select id="profileFormat"><option value="self" ${state.profile.format==="self"?"selected":""}>Самостоятельно</option><option value="workshop" ${state.profile.format==="workshop"?"selected":""}>С ведущим на практикуме</option><option value="both" ${state.profile.format==="both"?"selected":""}>Оба формата</option></select></div><div class="field"><label>Цветовая схема приложения</label><div class="theme-picker"><button class="theme-choice ${state.profile.theme==="dark"?"selected":""}" data-theme-choice="dark"><span class="theme-swatch swatch-dark"></span><b>Тёмная</b><small>Исходная</small></button><button class="theme-choice ${state.profile.theme==="emerald"?"selected":""}" data-theme-choice="emerald"><span class="theme-swatch swatch-emerald"></span><b>Изумрудная</b><small>Глубокая зелень</small></button><button class="theme-choice ${state.profile.theme==="light"?"selected":""}" data-theme-choice="light"><span class="theme-swatch swatch-light"></span><b>Светлая</b><small>Дневной режим</small></button></div></div><button class="btn" data-action="save-profile">Сохранить профиль</button></section><section class="card" style="margin-top:14px"><div class="eyebrow">Об авторе</div><h3>Тимур Хайретдинов</h3><p>Автор и ведущий практикума «Искусство эффективных переговоров: от противостояния к партнёрству».</p><p class="small">Центр Притяжения • Образовательные практики</p><button class="btn secondary" data-action="about-author">Подробнее об авторе →</button></section><section class="card" style="margin-top:14px"><h3>Данные, установка и офлайн-режим</h3><p>После первого открытия с интернетом приложение сохраняет оболочку, уроки, слайды и рабочую тетрадь для дальнейшего использования офлайн. Прогресс, заметки и тема сохраняются на этом устройстве. При очистке данных браузера они могут быть удалены. Облачной синхронизации между устройствами пока нет.</p><p class="small">iPhone: откройте приложение в Safari → «Поделиться» → «На экран Домой». Android: используйте кнопку установки в верхней панели или пункт «Установить приложение» в меню браузера.</p><div class="actions"><button class="btn secondary" data-action="export-all">Скачать резервную копию</button><button class="btn ghost" data-action="reset-progress">Сбросить прогресс</button></div></section>`;
 }
+
+function aboutView(){
+ return `<div class="about-page">
+  <button class="btn ghost about-back" data-action="back-profile">← Назад в профиль</button>
+  <section class="about-hero">
+   <div class="eyebrow">Центр Притяжения • образовательные практики</div>
+   <div class="about-monogram">ТХ</div>
+   <h1>Тимур <span class="gold">Хайретдинов</span></h1>
+   <p class="about-subtitle">Автор и ведущий практикума «Искусство эффективных переговоров: от противостояния к партнёрству».</p>
+   <p>Создаю образовательные форматы, в которых идеи психологии общения, коучинга и переговорных практик превращаются в понятные инструменты для повседневной жизни, работы и сотрудничества.</p>
+  </section>
+  <section class="card about-section">
+   <div class="eyebrow">Профессиональный фокус</div>
+   <h2>Соединять понимание и практику</h2>
+   <p>Мой профессиональный опыт связан с экономикой и финансовым анализом, коучингом и разработкой образовательных проектов. В работе мне важно не просто передать информацию, а помочь человеку увидеть ситуацию шире, сформулировать цель и найти следующий реалистичный шаг.</p>
+   <div class="about-tags"><span>Экономика и анализ</span><span>Коучинговый подход</span><span>Образовательные проекты</span><span>Развитие навыков</span></div>
+  </section>
+  <section class="card about-section">
+   <div class="eyebrow">Подход к переговорам</div>
+   <h2>Не набор хитрых приёмов, а осознанный диалог</h2>
+   <p>В основе практикума — сочетание нескольких подходов:</p>
+   <ul class="about-list">
+    <li><strong>Переговоры по интересам:</strong> отделять позиции от потребностей и искать объективные критерии.</li>
+    <li><strong>Тактическая эмпатия:</strong> внимательно слушать, проверять понимание и задавать калиброванные вопросы.</li>
+    <li><strong>Позиция «Взрослый — Взрослый»:</strong> сохранять уважение, ясность и ответственность в сложном разговоре.</li>
+    <li><strong>Коучинговые вопросы:</strong> помогать собеседникам прояснять цели, ограничения и возможные решения.</li>
+   </ul>
+   <p class="small">Это авторская практическая компоновка инструментов и идей разных направлений, а не заявление об официальном представительстве перечисленных школ или организаций.</p>
+  </section>
+  <section class="about-quote">
+   <div class="eyebrow">Главная идея практикума</div>
+   <h2>«Не победить собеседника, а найти лучшее решение вместе».</h2>
+   <p>Сильные переговоры начинаются не с давления, а с понимания того, что действительно важно каждой стороне.</p>
+  </section>
+  <div class="about-footer"><strong>Тимур Хайретдинов</strong><span>Автор и ведущий • Центр Притяжения</span></div>
+ </div>`;
+}
+
 function bindDynamic(){}
 function openModule(id){window.__moduleId=id;currentView="module";render();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view==="learn"));}
 function openLesson(key){currentLesson=key;currentView="lesson";render();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view==="learn"));}
@@ -979,6 +1018,8 @@ document.addEventListener("click",e=>{
  const themeChoice=e.target.closest("[data-theme-choice]");if(themeChoice){state.profile.theme=themeChoice.dataset.themeChoice;saveState();render();toast("Цветовая схема изменена");return;}
  const action=e.target.closest("[data-action]");if(!action)return;
  const a=action.dataset.action;
+ if(a==="about-author")setView("about");
+ if(a==="back-profile")setView("profile");
  if(a==="go-learn")setView("learn");
  if(a==="go-tools")setView("tools");
  if(a==="go-slides")setView("slides");
