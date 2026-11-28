@@ -269,3 +269,27 @@ body.viewer-open{overflow:hidden}
 
 .author-credit{margin:14px 0 4px;color:var(--muted,#aeb9ca);font-size:14px;line-height:1.5}
 .author-credit strong{color:var(--accent,#f5b333);font-weight:750}
+
+/* Author profile page */
+.author-more{display:block;margin-top:8px;padding:0;border:0;background:transparent;color:var(--gold);font:700 13px Manrope,system-ui,sans-serif;text-align:left}
+.about-page{max-width:860px;margin:0 auto}
+.about-back{margin-bottom:16px}
+.about-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid #3a4b65;border-radius:26px;background:radial-gradient(circle at 88% 12%,rgba(244,178,62,.17),transparent 34%),linear-gradient(145deg,#1b2940,#111b2d);box-shadow:var(--shadow)}
+.about-monogram{width:76px;height:76px;margin:24px 0 18px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold),var(--orange));color:#172033;font-size:25px;font-weight:900;letter-spacing:.04em;box-shadow:0 12px 30px rgba(242,138,40,.18)}
+.about-hero h1{margin:0 0 12px}
+.about-hero p{max-width:720px;color:#d7dfeb;line-height:1.75;font-size:15px}
+.about-hero .about-subtitle{font-size:18px;font-weight:700;color:var(--text)}
+.about-section{margin-top:16px;padding:clamp(20px,4vw,30px)}
+.about-section h2{margin:9px 0 12px}
+.about-section>p{color:var(--muted);font-size:14px;line-height:1.75}
+.about-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.about-tags span{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);color:var(--gold);font-size:12px;font-weight:700}
+.about-list{padding-left:21px;color:var(--muted);font-size:14px;line-height:1.8}
+.about-list li{padding-left:4px;margin:8px 0}
+.about-list strong{color:var(--text)}
+.about-quote{margin-top:16px;padding:clamp(22px,4vw,32px);border:1px solid rgba(244,178,62,.35);border-radius:22px;background:linear-gradient(135deg,rgba(244,178,62,.10),rgba(21,31,50,.92))}
+.about-quote h2{max-width:700px;margin:12px 0;font-size:clamp(22px,4vw,32px);line-height:1.25}
+.about-quote p{color:var(--muted);line-height:1.65}
+.about-footer{display:flex;flex-direction:column;gap:4px;margin:20px 4px 10px;color:var(--text)}
+.about-footer span{color:var(--muted);font-size:12px}
+@media(max-width:600px){.about-hero{padding:22px 18px}.about-monogram{width:64px;height:64px;border-radius:20px;margin:20px 0 14px}.about-hero .about-subtitle{font-size:16px}.about-section{padding:20px 17px}.about-list{font-size:13px;line-height:1.7}}
