@@ -1062,11 +1062,11 @@ function val(id){return document.getElementById(id)?.value?.trim()||""}
 function addOutputActions(el,id){if(el.querySelector(".output-actions"))return;const actions=document.createElement("div");actions.className="output-actions";actions.innerHTML='<button class="btn secondary" type="button" data-action="copy-output" data-output-id="'+id+'">Скопировать</button><button class="btn ghost" type="button" data-action="save-output" data-output-id="'+id+'">Сохранить в мои записи</button>';el.appendChild(actions);}
 function showOut(id,rows){const el=document.getElementById(id);el.hidden=false;el.textContent=rows.map(([a,b])=>a+": "+(b||"—")).join("\n\n");addOutputActions(el,id);}
 function showTextOut(id,txt){const el=document.getElementById(id);el.hidden=false;el.textContent=txt;addOutputActions(el,id);}
-document.getElementById("backupFile")?.addEventListener("change",e=>{importBackupFile(e.target.files?.[0]);e.target.value="";});
+document.addEventListener("change",e=>{if(e.target?.id==="backupFile"){importBackupFile(e.target.files?.[0]);e.target.value="";}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSlideViewer();});
 document.getElementById("slideViewerClose")?.addEventListener("click",closeSlideViewer);
 document.querySelector(".slide-viewer-x")?.addEventListener("click",closeSlideViewer);
 render();
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById("installBtn");b.hidden=false;});
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredPrompt){toast("Откройте меню браузера и выберите «Добавить на экран Домой»");return;}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;});
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{}));
