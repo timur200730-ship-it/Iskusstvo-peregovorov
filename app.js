@@ -1013,10 +1013,23 @@ function aboutView(){
 function bindDynamic(){}
 function openModule(id){window.__moduleId=id;currentView="module";render();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view==="learn"));}
 function openLesson(key){currentLesson=key;currentView="lesson";render();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view==="learn"));}
-function exportJSON(filename,data){
+async function exportJSON(filename,data){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ try{
+  const file=new File([blob],filename,{type:"application/json"});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"Резервная копия приложения"});
+   toast("Выберите «Сохранить в Файлы», чтобы сохранить копию");
+   return;
+  }
+ }catch(error){
+  if(error?.name==="AbortError")return;
+  console.warn("File sharing unavailable; using browser download",error);
+ }
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.rel="noopener";a.style.display="none";
+ document.body.appendChild(a);a.click();
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},10000);
 }
 let lastSlideTrigger=null;
 function openSlideViewer(src,title){const viewer=document.getElementById("slideViewer"),img=document.getElementById("slideViewerImage"),label=document.getElementById("slideViewerTitle");if(!viewer||!img)return;lastSlideTrigger=document.activeElement;img.src=src;img.alt=title||"Слайд презентации";if(label)label.textContent=title||"Слайд";viewer.hidden=false;viewer.setAttribute("aria-hidden","false");document.body.classList.add("viewer-open");(viewer.querySelector(".slide-viewer-x")||document.getElementById("slideViewerClose"))?.focus();}
