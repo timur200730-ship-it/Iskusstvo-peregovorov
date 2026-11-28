@@ -266,3 +266,6 @@ body.viewer-open{overflow:hidden}
 .slide-viewer-x{min-height:44px;min-width:44px;touch-action:manipulation}
 .slide-open{touch-action:manipulation}
 .lesson-screen > .btn.ghost{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px;position:relative;z-index:2}
+
+.author-credit{margin:14px 0 4px;color:var(--muted,#aeb9ca);font-size:14px;line-height:1.5}
+.author-credit strong{color:var(--accent,#f5b333);font-weight:750}
