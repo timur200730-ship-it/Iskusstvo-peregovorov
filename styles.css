@@ -293,3 +293,13 @@ body.viewer-open{overflow:hidden}
 .about-footer{display:flex;flex-direction:column;gap:4px;margin:20px 4px 10px;color:var(--text)}
 .about-footer span{color:var(--muted);font-size:12px}
 @media(max-width:600px){.about-hero{padding:22px 18px}.about-monogram{width:64px;height:64px;border-radius:20px;margin:20px 0 14px}.about-hero .about-subtitle{font-size:16px}.about-section{padding:20px 17px}.about-list{font-size:13px;line-height:1.7}}
+
+
+/* v1.3: generated tool output actions and keyboard accessibility */
+.output-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.output-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.output-actions .btn{min-height:42px}
+:focus-visible{outline:3px solid var(--gold,#f5b333);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
