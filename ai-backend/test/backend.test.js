@@ -4,6 +4,7 @@ import { getScenario, listScenarioIds } from "../lib/scenarios.js";
 import { validateRespondPayload, LIMITS } from "../lib/validation.js";
 import { isProviderConfigured, AIProviderNotConfiguredError, createNegotiationReply } from "../lib/provider.js";
 import respondHandler from "../api/negotiation/respond.js";
+import healthHandler from "../api/health.js";
 
 const validPayload = {
   scenarioId: "work_project_deadline_v1",
@@ -83,4 +84,42 @@ test("respond endpoint rejects non-POST methods", async () => {
   await respondHandler(req, res);
   assert.equal(res.statusCode, 405);
   assert.equal(res.headers.Allow, "POST, OPTIONS");
+});
+
+test("CORS preflight allows only configured origins", async () => {
+  const previous = process.env.ALLOWED_ORIGINS;
+  process.env.ALLOWED_ORIGINS = "https://app.example";
+  try {
+    const allowed = mockResponse();
+    await respondHandler({ method: "OPTIONS", headers: { origin: "https://app.example" } }, allowed);
+    assert.equal(allowed.statusCode, 204);
+    assert.equal(allowed.headers["Access-Control-Allow-Origin"], "https://app.example");
+
+    const blocked = mockResponse();
+    await respondHandler({ method: "OPTIONS", headers: { origin: "https://untrusted.example" } }, blocked);
+    assert.equal(blocked.statusCode, 403);
+  } finally {
+    if (previous === undefined) delete process.env.ALLOWED_ORIGINS;
+    else process.env.ALLOWED_ORIGINS = previous;
+  }
+});
+
+test("rate limiter blocks requests after the configured threshold", async () => {
+  const headers = { origin: "", "content-type": "application/json", "x-forwarded-for": "198.51.100.77" };
+  let lastResponse;
+  for (let i = 0; i < 21; i += 1) {
+    const res = mockResponse();
+    await respondHandler({ method: "POST", headers, body: validPayload }, res);
+    lastResponse = res;
+  }
+  assert.equal(lastResponse.statusCode, 429);
+  assert.equal(lastResponse.body.error.code, "RATE_LIMITED");
+});
+
+test("health endpoint reports that the real AI adapter is not configured", () => {
+  const res = mockResponse();
+  healthHandler({ method: "GET" }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.status, "ok");
+  assert.equal(res.body.aiConfigured, false);
 });
