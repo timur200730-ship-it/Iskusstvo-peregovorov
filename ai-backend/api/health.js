@@ -1,3 +1,5 @@
+import { isProviderConfigured } from "../lib/provider.js";
+
 export default function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");
@@ -7,7 +9,7 @@ export default function handler(req, res) {
   return res.status(200).json({
     status: "ok",
     service: "negotiation-ai-backend",
-    aiConfigured: Boolean(process.env.AI_PROVIDER_URL && process.env.AI_PROVIDER_API_KEY),
+    aiConfigured: isProviderConfigured(),
     timestamp: new Date().toISOString()
   });
 }
