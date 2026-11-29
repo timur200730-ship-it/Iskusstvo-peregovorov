@@ -1,4 +1,4 @@
-const CACHE="cp-negotiation-v17";
+const CACHE="cp-negotiation-v18";
 const BASE=self.registration.scope;
 const INDEX=new URL("index.html",BASE).href;
 const ROOT=BASE;
