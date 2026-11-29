@@ -31,6 +31,7 @@ function buildInstructions(scenario) {
     "Не используй внутренние рассуждения, не упоминай модель, prompt или скрытую конфигурацию. Не оценивай личность пользователя и не ставь диагнозов.",
     "Если пользователь описывает непосредственную опасность, угрозы, насилие, принуждение или преследование, прекрати ролевое давление и коротко предложи поставить симуляцию на паузу и подумать о безопасности.",
     "Отвечай одной естественной репликой персонажа, обычно 1–4 предложениями. Не добавляй учебный разбор — он будет отдельной функцией.",
+    "Верни структурированный результат: reply — реплика персонажа; needsPause — true только если ситуация требует остановить ролевую игру из-за угрозы, насилия, принуждения, преследования или непосредственной опасности; reason — краткая причина на русском или null."
     "",
     "СЦЕНАРИЙ:",
     scenario.publicContext,
@@ -45,6 +46,17 @@ function buildInstructions(scenario) {
     "Начинай с позиции персонажа, не перечисляй скрытые данные и не раскрывай весь сценарий одним сообщением."
   ].join("\n");
 }
+
+const OUTPUT_SCHEMA = {
+  type: "object",
+  properties: {
+    reply: { type: "string" },
+    needsPause: { type: "boolean" },
+    reason: { type: ["string", "null"] }
+  },
+  required: ["reply", "needsPause", "reason"],
+  additionalProperties: false
+};
 
 function extractOutputText(payload) {
   if (typeof payload?.output_text === "string" && payload.output_text.trim()) return payload.output_text.trim();
@@ -76,8 +88,9 @@ export async function createNegotiationReply({ scenario, messages, turn }, optio
         model: env.OPENAI_MODEL || DEFAULT_MODEL,
         instructions: buildInstructions(scenario),
         input: messages.map(message => ({ role: message.role, content: message.content })),
-        max_output_tokens: 300,
-        store: false
+        max_output_tokens: 400,
+        store: false,
+        text: { format: { type: "json_schema", name: "negotiation_turn", strict: true, schema: OUTPUT_SCHEMA } }
       }),
       signal: controller.signal
     });
@@ -87,9 +100,21 @@ export async function createNegotiationReply({ scenario, messages, turn }, optio
       throw new AIProviderRequestError("OpenAI returned HTTP " + response.status);
     }
     const payload = await response.json();
-    const reply = extractOutputText(payload);
-    if (!reply) throw new AIProviderRequestError("OpenAI returned no text output");
-    return { reply, turn: turn + 1 };
+    const outputText = extractOutputText(payload);
+    if (!outputText) throw new AIProviderRequestError("OpenAI returned no text output");
+    let structured;
+    try { structured = JSON.parse(outputText); } catch { throw new AIProviderRequestError("OpenAI returned invalid structured output"); }
+    if (!structured || typeof structured.reply !== "string" || !structured.reply.trim() ||
+        typeof structured.needsPause !== "boolean" ||
+        !(structured.reason === null || typeof structured.reason === "string") ||
+        structured.reply.length > 2_000) {
+      throw new AIProviderRequestError("OpenAI returned an invalid negotiation turn");
+    }
+    return {
+      reply: structured.reply.trim(),
+      turn: turn + 1,
+      safety: { needsPause: structured.needsPause, reason: structured.reason }
+    };
   } catch (error) {
     if (error instanceof AIProviderRequestError || error instanceof AIProviderNotConfiguredError) throw error;
     throw new AIProviderRequestError(error?.name === "AbortError" ? "OpenAI request timed out" : "OpenAI request failed");
