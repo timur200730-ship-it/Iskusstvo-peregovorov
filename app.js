@@ -1083,4 +1083,4 @@ document.querySelector(".slide-viewer-x")?.addEventListener("click",closeSlideVi
 render();
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById("installBtn");b.hidden=false;});
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredPrompt){toast("Откройте меню браузера и выберите «Добавить на экран Домой»");return;}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;});
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{}));
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>navigator.serviceWorker.ready.then(()=>reg.active?.postMessage({type:"CACHE_OPTIONAL"}))).catch(error=>console.warn("Offline support could not be initialized:",error)));
