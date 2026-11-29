@@ -1,3 +1,4 @@
+import { hasPilotAccess } from "../../lib/pilot-auth.js";
 import { getScenario } from "../../lib/scenarios.js";
 import { LIMITS, validateRespondPayload, getContentLengthBytes } from "../../lib/validation.js";
 import { createNegotiationReply, isProviderConfigured, AIProviderNotConfiguredError } from "../../lib/provider.js";
@@ -22,7 +23,7 @@ function applyCors(req, res) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   }
   return !origin || allowed.includes(origin);
 }
@@ -51,6 +52,7 @@ export default async function handler(req, res) {
     return sendError(res, 405, "METHOD_NOT_ALLOWED", "Используйте POST.");
   }
   if (!corsAllowed) return sendError(res, 403, "ORIGIN_NOT_ALLOWED", "Источник запроса не разрешён.");
+  if (!hasPilotAccess(req)) return sendError(res, 401, "PILOT_ACCESS_REQUIRED", "Для доступа к пилоту введите код приглашения.");
 
   const contentType = req.headers?.["content-type"] || "";
   if (!contentType.toLowerCase().includes("application/json")) {
