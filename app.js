@@ -928,6 +928,77 @@ function renderLessonQuiz(key,quiz){
  </section>`;
 }
 
+
+const negotiationLabScenarios = {
+ work: {
+  title:"Запуск проекта: срок или качество?",
+  context:"Команда должна представить новый сервис клиенту через две недели. Текущий объём работ не помещается в срок без риска ошибок. Нужно согласовать реалистичный план.",
+  roles:[
+   ["Координатор проекта","Тебе важно сохранить доверие клиента и не сорвать дату. Ты можешь предложить поэтапный запуск, но не вправе единолично обещать дополнительные ресурсы."],
+   ["Руководитель разработки","Команда перегружена. Критические проверки нельзя пропустить. Ты готов ускорить часть работ, если объём первого этапа будет сокращён."],
+   ["Представитель клиента","Тебе нужна предсказуемость: к дате презентации должен быть виден результат. Можно рассмотреть ограниченный первый этап, если сроки и состав результата прозрачны."]
+  ],
+  rounds:[
+   {q:"С чего начать разговор после фразы: «Мы обещали всё к дате, отступать нельзя»?",a:[
+    ["«Это нереально. Вы сами виноваты, что обещали»",0,"Разговор быстро смещается к взаимным обвинениям; причины и варианты не прояснены."],
+    ["«Давайте уточним, какой результат обязателен к этой дате и что можно перенести без критического ущерба»",2,"Вы отделяете обязательный результат от полного объёма и открываете обсуждение вариантов."],
+    ["«Хорошо, сделаем всё, как-нибудь успеем»",0,"Возникает необоснованное обещание без проверки ресурсов и рисков."]
+   ]},
+   {q:"Выяснилось, что часть функций можно перенести. Как проверить приемлемость?",a:[
+    ["«Какие функции нужны для демонстрации, а какие критичны для безопасной работы?»",2,"Вопрос помогает разделить демонстрационную ценность и обязательные требования качества."],
+    ["«Тогда просто уберём половину функций»",0,"Решение предлагается до выяснения последствий для клиента и пользователей."],
+    ["«Разработка должна работать по ночам»",0,"Давление не создаёт ресурсов и повышает риск ошибок и выгорания."]
+   ]},
+   {q:"Стороны склоняются к поэтапному запуску. Что зафиксировать?",a:[
+    ["Только новую дату и устное обещание",0,"Не определены объём, ответственные, критерии готовности и порядок действий при риске."],
+    ["Этапы, состав результата, ответственных, критерии качества, сроки и дату проверки",2,"Договорённость становится проверяемой; остаётся возможность пересмотреть план при новых данных."],
+    ["Обязательство любой ценой уложиться в исходную дату",0,"Риски не устранены, а лишь переложены на команду."]
+   ]}
+ ]
+ },
+ life: {
+  title:"Семейная поездка: разные ожидания и бюджет",
+  context:"Семья планирует короткий отпуск. Один человек хочет поездку подальше и новые впечатления, другой беспокоится о бюджете и усталости дороги. Решение нужно принять вместе.",
+  roles:[
+   ["Инициатор поездки","Тебе важно сменить обстановку и увидеть новое место. Ты готов обсуждать длительность и даты, но не хочешь провести отпуск только дома."],
+   ["Ответственный за бюджет","Тебе важно не создавать финансового напряжения после отпуска. Ты готов рассмотреть поездку, если общие расходы заранее понятны и есть резерв."],
+   ["Участник, которому важен комфорт","Тебе важно отдохнуть без утомительной дороги и сложной логистики. Ты готов к компромиссу по месту, но хочешь сохранить время на отдых."]
+  ],
+  rounds:[
+   {q:"Разговор начинается с фразы: «Ты всегда выбираешь самое дорогое». Как ответить?",a:[
+    ["«А ты всегда всё запрещаешь»",0,"Обобщения усиливают конфликт и не помогают понять, что именно вызывает тревогу."],
+    ["«Похоже, тебя беспокоит сумма. Давай определим бюджет и обязательные расходы»",2,"Вы признаёте возможное беспокойство как гипотезу и переводите разговор к проверяемым условиям."],
+    ["«Ладно, поедем куда хочешь»",0,"Уступка без обсуждения может привести к скрытому недовольству и невыполнимым ожиданиям."]
+   ]},
+   {q:"Обнаружилось, что интересы различаются, но не противоречат полностью. Что дальше?",a:[
+    ["Сравнить 2–3 направления по общей стоимости, времени в дороге и возможностям отдыха",2,"Появляются сопоставимые варианты и критерии, важные для всех."],
+    ["Выбрать вариант большинства, не обсуждая возражения",0,"Голосование может скрыть важные ограничения и не гарантирует добровольного согласия."],
+    ["Продолжать спорить, какое желание важнее",0,"Сравнение значимости желаний редко даёт практический план."]
+   ]},
+   {q:"Выбран подходящий вариант. Как завершить разговор?",a:[
+    ["«Ну всё, договорились»",0,"Неясны бюджет, даты, распределение задач и условия пересмотра."],
+    ["Зафиксировать лимит расходов, даты, транспорт, обязанности по бронированию и контрольную точку",2,"Решение становится конкретным, а ответственность распределена."],
+    ["Пусть один человек всё организует, остальные потом оценят",0,"Не распределены ожидания и ответственность; это может создать новый конфликт."]
+   ]}
+ ]
+ }
+};
+function renderNegotiationLab(){
+ const session=state.negotiationLab;
+ if(!session)return `<section class="lab-shell card" id="negotiationLab"><div class="eyebrow">Практическая лаборатория</div><h3>Мост над пропастью: переговорная симуляция</h3><p>Выберите контекст и роль. В каждом сценарии есть закрытая информация: участник видит только свою роль. Можно тренироваться одному, в паре или в группе.</p>
+ <div class="lab-scenario-grid"><button class="lab-pick" data-lab-scenario="work"><b>Профессиональная ситуация</b><span>Запуск проекта: срок или качество?</span></button><button class="lab-pick" data-lab-scenario="life"><b>Повседневная ситуация</b><span>Семейная поездка: ожидания и бюджет</span></button></div>
+ <div class="field"><label for="labRole">Ваша роль (закрытая информация)</label><select id="labRole"><option value="0">Первая сторона</option><option value="1">Вторая сторона</option><option value="2">Третья сторона / посредник</option></select></div>
+ <div class="field"><label for="labMode">Формат тренировки</label><select id="labMode"><option value="self">Самостоятельно: отвечайте от выбранной роли</option><option value="pair">В паре: второй участник играет другую сторону</option><option value="group">В группе: добавьте наблюдателя</option></select></div>
+ <p class="small">После выбора сценария откроется только ваша карточка роли. Не показывайте её другим участникам, если хотите сохранить эффект закрытой информации.</p><div id="labSetupFeedback" class="lab-feedback" aria-live="polite"></div></section>`;
+ const scenario=negotiationLabScenarios[session.scenario],role=scenario.roles[session.role],round=session.round;
+ if(round>=3)return `<section class="lab-shell card" id="negotiationLab"><div class="eyebrow">Симуляция завершена</div><h3>${scenario.title}</h3><p>Качество выбранных решений: <b>${session.score} из 6</b>. Это оценка конкретных ответов в учебном сценарии, а не оценка личности или переговорных способностей.</p><h4>Разбор процесса</h4><p>Оцените каждый пункт от 1 до 5. Если тренируетесь в группе, наблюдатель может выставить оценки и привести конкретный пример поведения.</p>
+ <div class="lab-ratings">${[["clarity","Ясность цели и предмета"],["listening","Выяснение интересов и ограничений"],["respect","Уважение и отсутствие ярлыков"],["options","Поиск и сравнение вариантов"],["commitment","Конкретность следующего шага"]].map(([id,label])=>`<label>${label}<select data-lab-rating="${id}"><option value="3">3 — средне</option><option value="1">1 — пока не проявилось</option><option value="2">2 — слабо</option><option value="4">4 — хорошо</option><option value="5">5 — уверенно</option></select></label>`).join("")}</div>
+ <div class="field"><label for="labReflection">Что сработало? Что осталось неясным? Что попробуете иначе?</label><textarea id="labReflection" placeholder="Запишите конкретные наблюдения, а не оценки личности..."></textarea></div><div class="actions"><button class="btn" data-action="lab-save-review">Сохранить разбор</button><button class="btn secondary" data-action="lab-reset">Пройти ещё раз</button></div><div id="labReviewFeedback" class="lab-feedback" aria-live="polite"></div></section>`;
+ const step=scenario.rounds[round];
+ return `<section class="lab-shell card" id="negotiationLab"><div class="eyebrow">Раунд ${round+1} из 3 • ${session.mode==="self"?"Самостоятельно":session.mode==="pair"?"Работа в паре":"Работа в группе"}</div><h3>${scenario.title}</h3><p>${scenario.context}</p><div class="lab-role"><b>Ваша закрытая карточка: ${role[0]}</b><p>${role[1]}</p></div><h4>${step.q}</h4><div class="lab-choices">${step.a.map((a,i)=>`<button class="lab-choice" data-lab-choice="${i}">${a[0]}</button>`).join("")}</div><div id="labRoundFeedback" class="lab-feedback" aria-live="polite"></div><div class="small">Выбранные ответы оцениваются по качеству процесса: ясность, уважение, проверка интересов и реалистичность. Единственно правильной фразы для любых переговоров не существует.</div></section>`;
+}
+function refreshNegotiationLab(){const el=document.getElementById("negotiationLab");if(el)el.outerHTML=renderNegotiationLab();}
+
 function lessonView(){
  if(currentLesson===null)return learnView();
  const [mid,idx]=currentLesson.split("-").map(Number),m=modules.find(x=>x.id===mid),l=m.lessons[idx],key=currentLesson,done=state.done.includes(key);
@@ -964,7 +1035,7 @@ function lessonView(){
  const slideMap={"1-0":[2],"1-1":[3],"1-2":[4],"1-3":[5],"2-0":[12],"2-1":[13],"2-2":[14],"2-3":[15],"3-0":[6,16],"3-1":[7,17],"3-2":[7,18],"3-3":[8,19],"3-4":[20],"4-0":[21],"4-1":[22],"4-2":[23],"4-3":[11],"5-0":[9,24],"5-1":[9,25],"5-2":[9,26],"6-0":[27],"6-1":[28],"6-2":[29],"7-0":[10,30],"8-0":[31],"8-1":[32]};
  const slideNums=slideMap[key]||[],lessonSlides=slideNums.map(n=>({n,title:slides.find(x=>x[0]===n)?.[1]}));
  const ex=examples[key]||["Профессиональная ситуация: уточните задачу, интересы, ограничения и критерии результата до того, как предлагать решение.","Повседневная ситуация: попробуйте применить тот же принцип в разговоре с близкими — спокойно, конкретно и с уважением к обеим сторонам."];
- return `<button class="btn ghost" data-module="${mid}">← ${esc(m.title)}</button><div class="lesson-layout lesson-screen" style="margin-top:16px"><aside class="sidebar card"><div class="eyebrow">Модуль ${mid}</div><b>${esc(m.title)}</b><div class="lesson-nav">${m.lessons.map((x,i)=>`<button class="${i===idx?"active":""}" data-lesson="${mid}-${i}">${i+1}. ${esc(x[0])}</button>`).join("")}</div></aside><section class="lesson-body"><div class="lesson-panel"><div class="eyebrow">Урок ${courseIndex+1} из ${courseLessons.length} • ${esc(m.title)}</div><h2>${esc(l[0])}</h2><p>${esc(l[1])}</p><div class="callout">${esc(l[2])}</div><section class="lesson-objective"><div class="eyebrow">Результат обучения</div><p>${esc(g.goal)}</p></section><h3>Ключевые идеи</h3><ul class="lesson-keypoints">${g.points.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3>Примеры из жизни и работы</h3><div class="example example-pro"><b>Профессиональная сфера</b><p>${esc(ex[0])}</p></div><div class="example example-life"><b>Бытовая сфера</b><p>${esc(ex[1])}</p></div><section class="lesson-practice"><h3>Практическое упражнение</h3><p class="small">Выполните шаги последовательно. Выберите ситуацию из работы или повседневной жизни. Упражнение можно выполнить самостоятельно письменно, в паре или в группе. Если вы занимаетесь один, используйте письменный вариант каждого шага; если с партнёром — распределите роли и затем поменяйтесь ими.</p><ol>${g.practice.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section><h3>Вопросы для закрепления</h3><ol class="lesson-questions">${g.questions.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${renderLessonQuiz(key,g.quiz)}${g.note?`<div class="lesson-note"><b>Методическая оговорка</b><p>${esc(g.note)}</p></div>`:''}${lessonSlides.length?lessonSlides.map(slide=>`<div class="lesson-slide"><div class="card-top"><div><span class="pill">Слайд ${slide.n}</span><h3>${esc(slide.title)}</h3></div></div><a class="slide-open" href="assets/slide-${String(slide.n).padStart(2,"0")}.jpg" data-slide-open data-slide-title="${esc(slide.title)}"><img src="assets/slide-${String(slide.n).padStart(2,"0")}.jpg" alt="${esc(slide.title)}" loading="lazy"></a><p class="small">Нажмите на слайд, чтобы открыть изображение в полном размере.</p></div>`).join(""):""}<h3>Мои выводы</h3><textarea id="lessonNote" placeholder="Запишите свои мысли, примеры и формулировки...">${esc(state.notes[key]||"")}</textarea><div class="actions"><button class="btn" data-action="save-lesson" data-key="${key}">Сохранить заметку</button><button class="btn secondary" data-action="toggle-done" data-key="${key}">${done?"✓ Урок пройден":"Отметить урок пройденным"}</button></div></div><nav class="lesson-pager" aria-label="Переход между уроками">${previousLesson?`<button class="btn secondary" data-lesson="${previousLesson.key}">← Предыдущий урок</button>`:`<span class="small">Начало программы</span>`}${nextLesson?`<button class="btn" data-lesson="${nextLesson.key}">Следующий урок →</button>`:`<button class="btn secondary" data-action="go-learn">Завершить и вернуться к модулям</button>`}</nav></section></div>`;
+ return `<button class="btn ghost" data-module="${mid}">← ${esc(m.title)}</button><div class="lesson-layout lesson-screen" style="margin-top:16px"><aside class="sidebar card"><div class="eyebrow">Модуль ${mid}</div><b>${esc(m.title)}</b><div class="lesson-nav">${m.lessons.map((x,i)=>`<button class="${i===idx?"active":""}" data-lesson="${mid}-${i}">${i+1}. ${esc(x[0])}</button>`).join("")}</div></aside><section class="lesson-body"><div class="lesson-panel"><div class="eyebrow">Урок ${courseIndex+1} из ${courseLessons.length} • ${esc(m.title)}</div><h2>${esc(l[0])}</h2><p>${esc(l[1])}</p><div class="callout">${esc(l[2])}</div><section class="lesson-objective"><div class="eyebrow">Результат обучения</div><p>${esc(g.goal)}</p></section><h3>Ключевые идеи</h3><ul class="lesson-keypoints">${g.points.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3>Примеры из жизни и работы</h3><div class="example example-pro"><b>Профессиональная сфера</b><p>${esc(ex[0])}</p></div><div class="example example-life"><b>Бытовая сфера</b><p>${esc(ex[1])}</p></div><section class="lesson-practice"><h3>Практическое упражнение</h3><p class="small">Выполните шаги последовательно. Выберите ситуацию из работы или повседневной жизни. Упражнение можно выполнить самостоятельно письменно, в паре или в группе. Если вы занимаетесь один, используйте письменный вариант каждого шага; если с партнёром — распределите роли и затем поменяйтесь ими.</p><ol>${g.practice.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>${key==="6-1"?renderNegotiationLab():""}<h3>Вопросы для закрепления</h3><ol class="lesson-questions">${g.questions.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${renderLessonQuiz(key,g.quiz)}${g.note?`<div class="lesson-note"><b>Методическая оговорка</b><p>${esc(g.note)}</p></div>`:''}${lessonSlides.length?lessonSlides.map(slide=>`<div class="lesson-slide"><div class="card-top"><div><span class="pill">Слайд ${slide.n}</span><h3>${esc(slide.title)}</h3></div></div><a class="slide-open" href="assets/slide-${String(slide.n).padStart(2,"0")}.jpg" data-slide-open data-slide-title="${esc(slide.title)}"><img src="assets/slide-${String(slide.n).padStart(2,"0")}.jpg" alt="${esc(slide.title)}" loading="lazy"></a><p class="small">Нажмите на слайд, чтобы открыть изображение в полном размере.</p></div>`).join(""):""}<h3>Мои выводы</h3><textarea id="lessonNote" placeholder="Запишите свои мысли, примеры и формулировки...">${esc(state.notes[key]||"")}</textarea><div class="actions"><button class="btn" data-action="save-lesson" data-key="${key}">Сохранить заметку</button><button class="btn secondary" data-action="toggle-done" data-key="${key}">${done?"✓ Урок пройден":"Отметить урок пройденным"}</button></div></div><nav class="lesson-pager" aria-label="Переход между уроками">${previousLesson?`<button class="btn secondary" data-lesson="${previousLesson.key}">← Предыдущий урок</button>`:`<span class="small">Начало программы</span>`}${nextLesson?`<button class="btn" data-lesson="${nextLesson.key}">Следующий урок →</button>`:`<button class="btn secondary" data-action="go-learn">Завершить и вернуться к модулям</button>`}</nav></section></div>`;
 }
 function slidesView(){
  return `<div class="eyebrow">Визуальная библиотека</div><h2>Слайды практикума</h2><p class="lead">Полный комплект визуальных материалов практикума — от титульного слайда до итогов обучения.</p><div class="slide-grid">${slides.map(([n,title])=>`<article class="slide-card"><img loading="lazy" src="assets/slide-${String(n).padStart(2,"0")}.jpg" alt="Слайд ${n}: ${esc(title)}"><div><span class="pill">Слайд ${n}</span><h3>${esc(title)}</h3></div></article>`).join("")}</div><p class="small" style="margin-top:14px">В этой сборке включены все 32 слайда презентации. Слайды №2–4 также встроены в соответствующие уроки первого модуля.</p>`;
@@ -1121,6 +1192,41 @@ document.addEventListener("click",e=>{
  ])}
  if(a==="build-map"){const v=[["Моя позиция",val("myPos")],["Мой интерес",val("myInt")],["Позиция другой стороны",val("theirPos")],["Возможный интерес другой стороны",val("theirInt")],["Общая цель",val("sharedInt")]];showOut("mapOut",v)}
  if(a==="build-prep"){showOut("prepOut",[["Цель",val("prepGoal")],["Факты и критерии",val("prepFacts")],["Границы и гибкость",val("prepLimits")],["Варианты",val("prepOptions")]])}
+
+ if(a==="lab-start"){
+  const scenario=document.querySelector("[data-lab-scenario].selected")?.dataset.labScenario;
+  const role=Number(document.getElementById("labRole")?.value||0),mode=document.getElementById("labMode")?.value||"self";
+  if(!scenario){const msg=document.getElementById("labSetupFeedback");if(msg)msg.textContent="Сначала выберите один из двух сценариев.";return;}
+  state.negotiationLab={scenario,role,mode,round:0,score:0,history:[]};saveState();refreshNegotiationLab();return;
+ }
+ if(action.dataset.labScenario){
+  document.querySelectorAll("[data-lab-scenario]").forEach(x=>x.classList.toggle("selected",x===action));
+  let start=document.getElementById("labStartButton");
+  if(!start){start=document.createElement("button");start.id="labStartButton";start.className="btn";start.dataset.action="lab-start";start.textContent="Открыть карточку роли и начать";document.getElementById("negotiationLab")?.appendChild(start);}
+  return;
+ }
+ if(action.hasAttribute("data-lab-choice")){
+  const session=state.negotiationLab;if(!session)return;
+  const scenario=negotiationLabScenarios[session.scenario],step=scenario.rounds[session.round],choice=step.a[Number(action.dataset.labChoice)];
+  if(!choice)return;
+  session.score+=choice[1];session.history.push({question:step.q,answer:choice[0],score:choice[1],feedback:choice[2]});
+  const feedback=document.getElementById("labRoundFeedback");
+  if(feedback){feedback.innerHTML="<b>"+(choice[1]===2?"Сильный ход":"Есть риск")+"</b><p>"+esc(choice[2])+"</p><button class='btn' type='button' data-action='lab-next'>Перейти к следующему раунду</button>";}
+  document.querySelectorAll("[data-lab-choice]").forEach(x=>x.disabled=true);
+  saveState();return;
+ }
+ if(a==="lab-next"){if(state.negotiationLab){state.negotiationLab.round++;saveState();refreshNegotiationLab();}return;}
+ if(a==="lab-reset"){delete state.negotiationLab;saveState();refreshNegotiationLab();return;}
+ if(a==="lab-save-review"){
+  const session=state.negotiationLab;if(!session)return;
+  const ratings=[...document.querySelectorAll("[data-lab-rating]")].map(x=>x.parentElement.textContent.trim()+": "+x.value+"/5");
+  const reflection=document.getElementById("labReflection")?.value.trim()||"";
+  const scenario=negotiationLabScenarios[session.scenario];
+  const summary="Переговорная лаборатория — "+scenario.title+"\nРоль: "+scenario.roles[session.role][0]+"\nРезультат ответов: "+session.score+"/6\n\n"+session.history.map((x,i)=>(i+1)+". "+x.question+"\nОтвет: "+x.answer+"\nРазбор: "+x.feedback).join("\n\n")+"\n\nОценка процесса:\n"+ratings.join("\n")+"\n\nРефлексия: "+(reflection||"не заполнена");
+  state.generalNote=(state.generalNote?state.generalNote+"\n\n":"")+summary;
+  if(saveState()){const el=document.getElementById("labReviewFeedback");if(el)el.textContent="Разбор сохранён в разделе «Мои записи».";}
+  return;
+ }
  if(a==="build-batna"){showOut("batnaOut",[["Альтернативы",val("batnaList")],["Лучшая альтернатива",val("batnaBest")],["Что проверить",val("batnaCheck")]])}
  if(a==="build-win"){showOut("winOut",[["Мои интересы",val("winMe")],["Интересы другой стороны",val("winThem")],["Варианты",val("winOptions")],["Вопрос для обсуждения","Какой вариант учитывает самое важное для обеих сторон?"]])}
  if(a==="build-questions"){const s=val("questionSituation");const txt=`Ситуация: ${s||"не указана"}\\n\\n• Что для вас здесь самое важное?\\n• Как вы предлагаете учесть это ограничение?\\n• Что должно измениться, чтобы решение стало приемлемым?\\n• Какие варианты мы ещё не рассмотрели?`;showTextOut("questionsOut",txt)}
