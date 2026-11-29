@@ -87,6 +87,7 @@ export async function createNegotiationReply({ scenario, messages, turn } = {}, 
       },
       body: JSON.stringify({
         model: env.OPENAI_MODEL || DEFAULT_MODEL,
+        reasoning: { effort: "medium" },
         instructions: buildInstructions(scenario),
         input: messages.map(message => ({ role: message.role, content: message.content })),
         max_output_tokens: 300,
