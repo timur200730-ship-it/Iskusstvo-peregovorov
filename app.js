@@ -206,7 +206,7 @@ async function requestAIDebrief(){
  session.debriefPending=true;session.debriefError="";saveState();render();
  try{
   const response=await fetch(AI_API_BASE+"/api/negotiation/debrief",{
-   method:"POST",headers:{"Content-Type":"application/json"},
+   method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+getPilotToken()},
    body:JSON.stringify({scenarioId:session.scenarioId,sessionId:session.sessionId,messages:session.messages})
   });
