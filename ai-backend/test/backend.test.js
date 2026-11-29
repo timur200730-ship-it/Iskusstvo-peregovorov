@@ -61,7 +61,7 @@ test("provider stays unavailable even if placeholder environment values exist", 
   await assert.rejects(() => createNegotiationReply(), AIProviderNotConfiguredError);
 });
 
-test("respond endpoint returns stable 503 while no real provider adapter exists", async () => {
+test("respond endpoint returns stable 503 until the server key is configured", async () => {
   const req = { method: "POST", headers: { origin: "", "content-type": "application/json" }, body: validPayload };
   const res = mockResponse();
   await respondHandler(req, res);
@@ -199,4 +199,23 @@ test("OpenAI adapter can return a safety pause", async () => {
   });
   assert.equal(result.safety.needsPause, true);
   assert.match(result.safety.reason, /опасность/);
+});
+
+test("provider configuration requires a server-side OpenAI key", () => {
+  assert.equal(isProviderConfigured({}), false);
+  assert.equal(isProviderConfigured({ OPENAI_API_KEY: "test-key" }), true);
+});
+
+test("OpenAI adapter rejects incomplete or empty model output", async () => {
+  await assert.rejects(
+    () => createNegotiationReply({
+      scenario: getScenario("work_project_deadline_v1"),
+      messages: [{ role: "user", content: "Что важно?" }],
+      turn: 1
+    }, {
+      env: { OPENAI_API_KEY: "test-key" },
+      fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ status: "incomplete", output: [] }) })
+    }),
+    AIProviderRequestError
+  );
 });
