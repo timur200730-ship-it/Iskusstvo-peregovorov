@@ -915,6 +915,19 @@ const lessonGuides = {
   }
 };
 
+function renderLessonQuiz(key,quiz){
+ return `<section class="lesson-check">
+  <div class="eyebrow">Проверка понимания</div>
+  <p class="quiz-question"><strong>${esc(quiz[0])}</strong></p>
+  <fieldset class="quiz-options">
+   <legend>Выберите один ответ</legend>
+   ${quiz[1].map((option,i)=>`<label class="quiz-option"><input type="radio" name="lesson-quiz-${key}" value="${i}"><span>${esc(option)}</span></label>`).join("")}
+  </fieldset>
+  <button class="btn secondary" type="button" data-action="check-quiz" data-key="${key}">Проверить ответ</button>
+  <p class="quiz-feedback small" id="quizFeedback-${key}" aria-live="polite"></p>
+ </section>`;
+}
+
 function lessonView(){
  if(currentLesson===null)return learnView();
  const [mid,idx]=currentLesson.split("-").map(Number),m=modules.find(x=>x.id===mid),l=m.lessons[idx],key=currentLesson,done=state.done.includes(key);
@@ -950,7 +963,7 @@ function lessonView(){
  const slideMap={"1-0":[2],"1-1":[3],"1-2":[4],"1-3":[5],"2-0":[12],"2-1":[13],"2-2":[14],"2-3":[15],"3-0":[6,16],"3-1":[7,17],"3-2":[7,18],"3-3":[8,19],"3-4":[20],"4-0":[21],"4-1":[22],"4-2":[23],"4-3":[11],"5-0":[9,24],"5-1":[9,25],"5-2":[9,26],"6-0":[27],"6-1":[28],"6-2":[29],"7-0":[10,30],"8-0":[31],"8-1":[32]};
  const slideNums=slideMap[key]||[],lessonSlides=slideNums.map(n=>({n,title:slides.find(x=>x[0]===n)?.[1]}));
  const ex=examples[key]||["Профессиональная ситуация: уточните задачу, интересы, ограничения и критерии результата до того, как предлагать решение.","Повседневная ситуация: попробуйте применить тот же принцип в разговоре с близкими — спокойно, конкретно и с уважением к обеим сторонам."];
- return `<button class="btn ghost" data-module="${mid}">← ${esc(m.title)}</button><div class="lesson-layout lesson-screen" style="margin-top:16px"><aside class="sidebar card"><div class="eyebrow">Модуль ${mid}</div><b>${esc(m.title)}</b><div class="lesson-nav">${m.lessons.map((x,i)=>`<button class="${i===idx?"active":""}" data-lesson="${mid}-${i}">${i+1}. ${esc(x[0])}</button>`).join("")}</div></aside><section class="lesson-body"><div class="lesson-panel"><div class="eyebrow">Урок ${idx+1} • теория и практика</div><h2>${esc(l[0])}</h2><p>${esc(l[1])}</p><div class="callout">${esc(l[2])}</div><section class="lesson-objective"><div class="eyebrow">Результат обучения</div><p>${esc(g.goal)}</p></section><h3>Ключевые идеи</h3><ul class="lesson-keypoints">${g.points.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3>Примеры из жизни и работы</h3><div class="example example-pro"><b>Профессиональная сфера</b><p>${esc(ex[0])}</p></div><div class="example example-life"><b>Бытовая сфера</b><p>${esc(ex[1])}</p></div><section class="lesson-practice"><h3>Практическое упражнение</h3><p class="small">Выполните шаги последовательно. Выберите ситуацию из работы или повседневной жизни. Упражнение можно выполнить самостоятельно письменно, в паре или в группе. Если вы занимаетесь один, используйте письменный вариант каждого шага; если с партнёром — распределите роли и затем поменяйтесь ими.</p><ol>${g.practice.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section><h3>Вопросы для закрепления</h3><ol class="lesson-questions">${g.questions.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><details class="lesson-check"><summary>Мини-проверка: проверить себя</summary><p><b>${esc(g.quiz[0])}</b></p><ol type="A">${g.quiz[1].map((x,i)=>`<li>${esc(x)}${i===g.quiz[2]?' <strong>— правильный ответ</strong>':''}</li>`).join("")}</ol><p class="small">${esc(g.quiz[3])}</p></details>${g.note?`<div class="lesson-note"><b>Методическая оговорка</b><p>${esc(g.note)}</p></div>`:''}${lessonSlides.length?lessonSlides.map(slide=>`<div class="lesson-slide"><div class="card-top"><div><span class="pill">Слайд ${slide.n}</span><h3>${esc(slide.title)}</h3></div></div><a class="slide-open" href="assets/slide-${String(slide.n).padStart(2,"0")}.jpg" data-slide-open data-slide-title="${esc(slide.title)}"><img src="assets/slide-${String(slide.n).padStart(2,"0")}.jpg" alt="${esc(slide.title)}" loading="lazy"></a><p class="small">Нажмите на слайд, чтобы открыть изображение в полном размере.</p></div>`).join(""):""}<h3>Мои выводы</h3><textarea id="lessonNote" placeholder="Запишите свои мысли, примеры и формулировки...">${esc(state.notes[key]||"")}</textarea><div class="actions"><button class="btn" data-action="save-lesson" data-key="${key}">Сохранить заметку</button><button class="btn secondary" data-action="toggle-done" data-key="${key}">${done?"✓ Урок пройден":"Отметить урок пройденным"}</button></div></div></section></div>`;
+ return `<button class="btn ghost" data-module="${mid}">← ${esc(m.title)}</button><div class="lesson-layout lesson-screen" style="margin-top:16px"><aside class="sidebar card"><div class="eyebrow">Модуль ${mid}</div><b>${esc(m.title)}</b><div class="lesson-nav">${m.lessons.map((x,i)=>`<button class="${i===idx?"active":""}" data-lesson="${mid}-${i}">${i+1}. ${esc(x[0])}</button>`).join("")}</div></aside><section class="lesson-body"><div class="lesson-panel"><div class="eyebrow">Урок ${idx+1} • теория и практика</div><h2>${esc(l[0])}</h2><p>${esc(l[1])}</p><div class="callout">${esc(l[2])}</div><section class="lesson-objective"><div class="eyebrow">Результат обучения</div><p>${esc(g.goal)}</p></section><h3>Ключевые идеи</h3><ul class="lesson-keypoints">${g.points.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3>Примеры из жизни и работы</h3><div class="example example-pro"><b>Профессиональная сфера</b><p>${esc(ex[0])}</p></div><div class="example example-life"><b>Бытовая сфера</b><p>${esc(ex[1])}</p></div><section class="lesson-practice"><h3>Практическое упражнение</h3><p class="small">Выполните шаги последовательно. Выберите ситуацию из работы или повседневной жизни. Упражнение можно выполнить самостоятельно письменно, в паре или в группе. Если вы занимаетесь один, используйте письменный вариант каждого шага; если с партнёром — распределите роли и затем поменяйтесь ими.</p><ol>${g.practice.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section><h3>Вопросы для закрепления</h3><ol class="lesson-questions">${g.questions.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${renderLessonQuiz(key,g.quiz)}${g.note?`<div class="lesson-note"><b>Методическая оговорка</b><p>${esc(g.note)}</p></div>`:''}${lessonSlides.length?lessonSlides.map(slide=>`<div class="lesson-slide"><div class="card-top"><div><span class="pill">Слайд ${slide.n}</span><h3>${esc(slide.title)}</h3></div></div><a class="slide-open" href="assets/slide-${String(slide.n).padStart(2,"0")}.jpg" data-slide-open data-slide-title="${esc(slide.title)}"><img src="assets/slide-${String(slide.n).padStart(2,"0")}.jpg" alt="${esc(slide.title)}" loading="lazy"></a><p class="small">Нажмите на слайд, чтобы открыть изображение в полном размере.</p></div>`).join(""):""}<h3>Мои выводы</h3><textarea id="lessonNote" placeholder="Запишите свои мысли, примеры и формулировки...">${esc(state.notes[key]||"")}</textarea><div class="actions"><button class="btn" data-action="save-lesson" data-key="${key}">Сохранить заметку</button><button class="btn secondary" data-action="toggle-done" data-key="${key}">${done?"✓ Урок пройден":"Отметить урок пройденным"}</button></div></div></section></div>`;
 }
 function slidesView(){
  return `<div class="eyebrow">Визуальная библиотека</div><h2>Слайды практикума</h2><p class="lead">Полный комплект визуальных материалов практикума — от титульного слайда до итогов обучения.</p><div class="slide-grid">${slides.map(([n,title])=>`<article class="slide-card"><img loading="lazy" src="assets/slide-${String(n).padStart(2,"0")}.jpg" alt="Слайд ${n}: ${esc(title)}"><div><span class="pill">Слайд ${n}</span><h3>${esc(title)}</h3></div></article>`).join("")}</div><p class="small" style="margin-top:14px">В этой сборке включены все 32 слайда презентации. Слайды №2–4 также встроены в соответствующие уроки первого модуля.</p>`;
@@ -1048,6 +1061,18 @@ document.addEventListener("click",e=>{
  const themeChoice=e.target.closest("[data-theme-choice]");if(themeChoice){state.profile.theme=themeChoice.dataset.themeChoice;if(saveState()){render();toast("Цветовая схема изменена");}return;}
  const action=e.target.closest("[data-action]");if(!action)return;
  const a=action.dataset.action;
+ if(a==="check-quiz"){
+  const key=action.dataset.key,quiz=lessonGuides[key]?.quiz;
+  const selected=document.querySelector('input[name="lesson-quiz-'+key+'"]:checked');
+  const feedback=document.getElementById("quizFeedback-"+key);
+  if(!quiz||!feedback)return;
+  if(!selected){feedback.textContent="Сначала выберите один ответ.";feedback.classList.remove("is-correct","is-incorrect");return;}
+  const correct=Number(selected.value)===quiz[2];
+  feedback.textContent=(correct?"Верно. ":"Пока не совсем. Правильный ответ: "+quiz[1][quiz[2]]+". ")+quiz[3];
+  feedback.classList.toggle("is-correct",correct);
+  feedback.classList.toggle("is-incorrect",!correct);
+  return;
+ }
  if(a==="about-author")setView("about");
  if(a==="back-profile")setView("profile");
  if(a==="go-learn")setView("learn");
