@@ -223,7 +223,11 @@ async function sendAIMessage(text){
 function saveAIConversation(){
  const session=state.aiConversation;if(!session)return;
  const title=session.scenarioId==="work_project_deadline_v1"?"Сроки и качество проекта":"Семейная поездка";
- const transcript="ИИ-собеседник — "+title+"\n\n"+(session.messages||[]).map(m=>(m.role==="user"?"Я":"Собеседник")+": "+m.content).join("\n\n")+"\n\nРефлексия: какие интересы удалось выяснить? Какие гипотезы подтвердились? Где вы обозначили свои границы? Чем завершился разговор?";
+ let transcript="ИИ-собеседник — "+title+"\n\n"+(session.messages||[]).map(m=>(m.role==="user"?"Я":"Собеседник")+": "+m.content).join("\n\n")+"\n\nРефлексия: какие интересы удалось выяснить? Какие гипотезы подтвердились? Где вы обозначили свои границы? Чем завершился разговор?";
+ if(session.debrief){
+  const d=session.debrief;
+  transcript+="\n\nМЕТОДИЧЕСКИЙ РАЗБОР\n"+d.summary+"\n\nСильные стороны:\n"+d.strengths.map(x=>"• "+x).join("\n")+"\n\nЗоны роста:\n"+d.growthAreas.map(x=>"• "+x).join("\n")+"\n\nНаблюдения:\n"+d.observations.map(x=>x.criterion+" — "+x.rating+"/5. "+x.evidence+" Совет: "+x.suggestion).join("\n")+"\n\nВопросы для следующей тренировки:\n"+d.missedQuestions.map(x=>"• "+x).join("\n")+"\n\nСледующая практика: "+d.nextPractice;
+ }
  state.generalNote=(state.generalNote?state.generalNote+"\n\n":"")+transcript;
  if(saveState())toast("Диалог сохранён в мои записи");
 }
