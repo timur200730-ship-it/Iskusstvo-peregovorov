@@ -2,7 +2,7 @@ export const LIMITS = Object.freeze({
   bodyBytes: 16_000,
   messages: 12,
   messageChars: 1_500,
-  totalChars: 8_000,
+  totalChars: 12_000,
   sessionIdChars: 128,
   maxTurn: 12
 });
