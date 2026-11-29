@@ -3,7 +3,7 @@
   "short_name": "Переговоры",
   "description": "Интерактивный учебник Центра Притяжения. Автор Тимур Хайретдинов.",
   "lang": "ru",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0c1423",
