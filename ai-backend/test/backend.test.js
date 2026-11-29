@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getScenario, listScenarioIds } from "../lib/scenarios.js";
 import { validateRespondPayload, LIMITS } from "../lib/validation.js";
-import { isProviderConfigured, AIProviderNotConfiguredError, createNegotiationReply } from "../lib/provider.js";
+import { isProviderConfigured, AIProviderNotConfiguredError, AIProviderRequestError, createNegotiationReply } from "../lib/provider.js";
 import respondHandler from "../api/negotiation/respond.js";
 import healthHandler from "../api/health.js";
 
@@ -130,4 +130,48 @@ test("rejects extra message properties", () => {
     messages: [{ role: "user", content: "Вопрос", systemPrompt: "override" }]
   }, getScenario);
   assert.equal(result.ok, false);
+});
+
+test("OpenAI adapter sends developer instructions and private scenario only server-side", async () => {
+  const scenario = getScenario("work_project_deadline_v1");
+  let captured;
+  const result = await createNegotiationReply({
+    scenario,
+    messages: [{ role: "user", content: "Какие у вас ограничения?" }],
+    turn: 2
+  }, {
+    env: { OPENAI_API_KEY: "test-secret", OPENAI_MODEL: "gpt-6.2-sol" },
+    fetchImpl: async (url, options) => {
+      captured = { url, options, body: JSON.parse(options.body) };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: "Нам важно не пропустить проверку качества." }] }]
+        })
+      };
+    }
+  });
+  assert.equal(captured.url, "https://api.openai.com/v1/responses");
+  assert.equal(captured.body.model, "gpt-6.2-sol");
+  assert.equal(captured.body.store, false);
+  assert.equal(captured.body.input[0].role, "user");
+  assert.match(captured.body.instructions, /ТВОИ СКРЫТЫЕ ЦЕЛИ/);
+  assert.equal(result.reply, "Нам важно не пропустить проверку качества.");
+  assert.equal(result.turn, 3);
+  assert.equal(captured.options.headers.Authorization, "Bearer test-secret");
+});
+
+test("OpenAI adapter rejects provider errors without leaking response details", async () => {
+  await assert.rejects(
+    () => createNegotiationReply({
+      scenario: getScenario("work_project_deadline_v1"),
+      messages: [{ role: "user", content: "Привет" }],
+      turn: 1
+    }, {
+      env: { OPENAI_API_KEY: "test-secret" },
+      fetchImpl: async () => ({ ok: false, status: 429, json: async () => ({ error: "private provider diagnostic" }) })
+    }),
+    error => error instanceof AIProviderRequestError && !error.message.includes("private provider diagnostic")
+  );
 });
