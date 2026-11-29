@@ -147,7 +147,7 @@ test("OpenAI adapter sends developer instructions and private scenario only serv
         ok: true,
         status: 200,
         json: async () => ({
-          output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: "Нам важно не пропустить проверку качества." }] }]
+          output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: JSON.stringify({ reply: "Нам важно не пропустить проверку качества.", needsPause: false, reason: null }) }] }]
         })
       };
     }
@@ -155,10 +155,12 @@ test("OpenAI adapter sends developer instructions and private scenario only serv
   assert.equal(captured.url, "https://api.openai.com/v1/responses");
   assert.equal(captured.body.model, "gpt-6.2-sol");
   assert.equal(captured.body.store, false);
+  assert.equal(captured.body.text.format.type, "json_schema");
   assert.equal(captured.body.input[0].role, "user");
   assert.match(captured.body.instructions, /ТВОИ СКРЫТЫЕ ЦЕЛИ/);
   assert.equal(result.reply, "Нам важно не пропустить проверку качества.");
   assert.equal(result.turn, 3);
+  assert.equal(result.safety.needsPause, false);
   assert.equal(captured.options.headers.Authorization, "Bearer test-secret");
 });
 
