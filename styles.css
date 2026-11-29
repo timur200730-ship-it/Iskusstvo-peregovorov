@@ -334,3 +334,7 @@ body.viewer-open{overflow:hidden}
   .lesson-deepening, .lesson-evaluation { padding: 13px; }
   .phrase-list p { padding: 10px 11px; }
 }
+
+.lesson-algorithm { counter-reset: lesson-step; list-style: none; padding: 0; margin: 12px 0 18px; display: grid; gap: 8px; }
+.lesson-algorithm li { counter-increment: lesson-step; position: relative; padding: 11px 12px 11px 43px; border-radius: 10px; background: rgba(215,173,98,.07); line-height: 1.5; }
+.lesson-algorithm li::before { content: counter(lesson-step); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--gold, #d7ad62); color: #171717; font-weight: 700; font-size: .82rem; }
