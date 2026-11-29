@@ -134,6 +134,8 @@ const DEBRIEF_SCHEMA = {
     growthAreas: { type: "array", items: { type: "string" } },
     observations: {
       type: "array",
+      minItems: 5,
+      maxItems: 5,
       items: {
         type: "object",
         properties: {
