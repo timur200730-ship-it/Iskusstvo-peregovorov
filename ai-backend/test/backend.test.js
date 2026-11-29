@@ -6,6 +6,8 @@ import { isProviderConfigured, AIProviderNotConfiguredError, AIProviderRequestEr
 import respondHandler from "../api/negotiation/respond.js";
 import healthHandler from "../api/health.js";
 import debriefHandler from "../api/negotiation/debrief.js";
+import pilotSessionHandler from "../api/pilot/session.js";
+import { createPilotToken, verifyPilotToken, verifyInviteCode } from "../lib/pilot-auth.js";
 
 const validPayload = {
   scenarioId: "work_project_deadline_v1",
@@ -13,6 +15,18 @@ const validPayload = {
   turn: 1,
   messages: [{ role: "user", content: "Что для вас важно к этой дате?" }]
 };
+
+
+const TEST_PILOT_SECRET = "test-pilot-session-secret-0123456789";
+function pilotHeaders(extra = {}) {
+  process.env.PILOT_SESSION_SECRET = TEST_PILOT_SECRET;
+  return {
+    origin: "",
+    "content-type": "application/json",
+    authorization: "Bearer " + createPilotToken({ PILOT_SESSION_SECRET: TEST_PILOT_SECRET }),
+    ...extra
+  };
+}
 
 function mockResponse() {
   return {
@@ -63,7 +77,7 @@ test("provider stays unavailable even if placeholder environment values exist", 
 });
 
 test("respond endpoint returns stable 503 until the server key is configured", async () => {
-  const req = { method: "POST", headers: { origin: "", "content-type": "application/json" }, body: validPayload };
+  const req = { method: "POST", headers: pilotHeaders(), body: validPayload };
   const res = mockResponse();
   await respondHandler(req, res);
   assert.equal(res.statusCode, 503);
@@ -72,7 +86,7 @@ test("respond endpoint returns stable 503 until the server key is configured", a
 });
 
 test("respond endpoint rejects unsupported content type", async () => {
-  const req = { method: "POST", headers: { origin: "", "content-type": "text/plain" }, body: validPayload };
+  const req = { method: "POST", headers: pilotHeaders({ "content-type": "text/plain" }), body: validPayload };
   const res = mockResponse();
   await respondHandler(req, res);
   assert.equal(res.statusCode, 415);
@@ -106,7 +120,7 @@ test("CORS preflight allows only configured origins", async () => {
 });
 
 test("rate limiter blocks requests after the configured threshold", async () => {
-  const headers = { origin: "", "content-type": "application/json", "x-forwarded-for": "198.51.100.77" };
+  const headers = pilotHeaders({ "x-forwarded-for": "198.51.100.77" });
   let lastResponse;
   for (let i = 0; i < 21; i += 1) {
     const res = mockResponse();
@@ -225,7 +239,7 @@ test("OpenAI adapter rejects incomplete or empty model output", async () => {
 test("debrief endpoint requires a complete dialogue and returns no private scenario data", async () => {
   const req = {
     method: "POST",
-    headers: { origin: "", "content-type": "application/json" },
+    headers: pilotHeaders(),
     body: {
       scenarioId: "work_project_deadline_v1",
       sessionId: "session-123456",
@@ -245,7 +259,7 @@ test("debrief endpoint requires a complete dialogue and returns no private scena
 test("debrief endpoint rejects transcripts without both sides", async () => {
   const req = {
     method: "POST",
-    headers: { origin: "", "content-type": "application/json" },
+    headers: pilotHeaders(),
     body: {
       scenarioId: "work_project_deadline_v1",
       sessionId: "session-123456",
@@ -293,4 +307,73 @@ test("OpenAI debrief adapter returns structured coaching observations", async ()
   assert.match(captured.body.instructions, /ЦЕЛИ И ОГРАНИЧЕНИЯ СОБЕСЕДНИКА/);
   assert.equal(result.observations.length, 5);
   assert.equal(result.nextPractice, expected.nextPractice);
+});
+
+test("pilot invite code is compared safely and short-lived tokens expire", () => {
+  const env = { PILOT_INVITE_CODE: "sample-invite-code", PILOT_SESSION_SECRET: TEST_PILOT_SECRET };
+  assert.equal(verifyInviteCode("sample-invite-code", env), true);
+  assert.equal(verifyInviteCode("wrong-code", env), false);
+  const token = createPilotToken(env, 1_000);
+  assert.equal(verifyPilotToken(token, env, 1_001), true);
+  assert.equal(verifyPilotToken(token, env, 1_000 + 12 * 60 * 60), false);
+  assert.equal(verifyPilotToken(token + "x", env, 1_001), false);
+});
+
+test("pilot session endpoint exchanges the shared invite for a signed token", async () => {
+  const previousCode = process.env.PILOT_INVITE_CODE;
+  const previousSecret = process.env.PILOT_SESSION_SECRET;
+  process.env.PILOT_INVITE_CODE = "sample-invite-code";
+  process.env.PILOT_SESSION_SECRET = TEST_PILOT_SECRET;
+  try {
+    const req = {
+      method: "POST",
+      headers: { origin: "", "content-type": "application/json", "x-forwarded-for": "198.51.100.88" },
+      body: { inviteCode: "sample-invite-code" }
+    };
+    const res = mockResponse();
+    await pilotSessionHandler(req, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.tokenType, "Bearer");
+    assert.equal(verifyPilotToken(res.body.accessToken, process.env), true);
+    assert.equal(JSON.stringify(res.body).includes("sample-invite-code"), false);
+  } finally {
+    if (previousCode === undefined) delete process.env.PILOT_INVITE_CODE;
+    else process.env.PILOT_INVITE_CODE = previousCode;
+    if (previousSecret === undefined) delete process.env.PILOT_SESSION_SECRET;
+    else process.env.PILOT_SESSION_SECRET = previousSecret;
+  }
+});
+
+test("pilot session endpoint rejects an incorrect invite code", async () => {
+  const previousCode = process.env.PILOT_INVITE_CODE;
+  const previousSecret = process.env.PILOT_SESSION_SECRET;
+  process.env.PILOT_INVITE_CODE = "sample-invite-code";
+  process.env.PILOT_SESSION_SECRET = TEST_PILOT_SECRET;
+  try {
+    const req = {
+      method: "POST",
+      headers: { origin: "", "content-type": "application/json", "x-forwarded-for": "198.51.100.89" },
+      body: { inviteCode: "incorrect-code" }
+    };
+    const res = mockResponse();
+    await pilotSessionHandler(req, res);
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.error.code, "INVALID_INVITE_CODE");
+  } finally {
+    if (previousCode === undefined) delete process.env.PILOT_INVITE_CODE;
+    else process.env.PILOT_INVITE_CODE = previousCode;
+    if (previousSecret === undefined) delete process.env.PILOT_SESSION_SECRET;
+    else process.env.PILOT_SESSION_SECRET = previousSecret;
+  }
+});
+
+test("AI endpoint rejects requests without a pilot session", async () => {
+  const res = mockResponse();
+  await respondHandler({
+    method: "POST",
+    headers: { origin: "", "content-type": "application/json" },
+    body: validPayload
+  }, res);
+  assert.equal(res.statusCode, 401);
+  assert.equal(res.body.error.code, "PILOT_ACCESS_REQUIRED");
 });
