@@ -317,3 +317,9 @@ body.viewer-open{overflow:hidden}
 .quiz-feedback:empty{display:none}
 .quiz-feedback.is-correct{color:var(--green);background:rgba(60,160,100,.10)}
 .quiz-feedback.is-incorrect{color:var(--red);background:rgba(210,80,80,.09)}
+
+
+/* Course-wide lesson navigation */
+.lesson-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.lesson-pager .btn{min-height:44px}
+@media(max-width:480px){.lesson-pager{align-items:stretch;flex-direction:column}.lesson-pager .btn{width:100%}}
