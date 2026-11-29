@@ -341,3 +341,10 @@ body.viewer-open{overflow:hidden}
 .lab-ratings label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .lab-ratings select{max-width:145px}
 @media(max-width:560px){.lab-scenario-grid{grid-template-columns:1fr}.lab-shell{padding:14px}.lab-ratings label{align-items:flex-start;flex-direction:column}.lab-ratings select{max-width:none;width:100%}}
+
+/* v1.4 — free-form negotiation turns */
+.lab-divider{display:flex;align-items:center;gap:10px;margin:18px 0 10px;color:var(--muted);font-size:12px;font-weight:700}
+.lab-divider:before,.lab-divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.lab-shell textarea{width:100%;min-height:88px;resize:vertical}
+.lab-shell button:disabled{opacity:.55;cursor:not-allowed}
+.lab-feedback .small{margin-top:8px;color:var(--muted)}
