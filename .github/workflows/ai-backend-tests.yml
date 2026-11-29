@@ -6,6 +6,10 @@ on:
       - modernization-safe-2026-11
     paths:
       - "ai-backend/**"
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - "sw.js"
       - ".github/workflows/ai-backend-tests.yml"
   pull_request:
     paths:
@@ -28,5 +32,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find api lib test -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Check PWA JavaScript syntax
+        run: node --check ../app.js
       - name: Run tests
         run: npm test
