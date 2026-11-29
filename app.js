@@ -986,6 +986,14 @@ function toolsView(){
  <section class="card"><h3>Конструктор BATNA</h3><div class="field"><label>Если соглашение не состоится, я могу…</label><textarea id="batnaList" placeholder="Перечислите доступные альтернативы"></textarea></div><div class="field"><label>Какая альтернатива наиболее реалистична?</label><textarea id="batnaBest" placeholder="Выберите лучшую и объясните почему"></textarea></div><div class="field"><label>Что важно проверить?</label><textarea id="batnaCheck" placeholder="Сроки, затраты, риски, последствия"></textarea></div><button class="btn" data-action="build-batna">Собрать BATNA</button><div id="batnaOut" class="output" hidden></div></section>
  <section class="card"><h3>Конструктор Win-Win</h3><div class="field"><label>Что важно мне?</label><textarea id="winMe"></textarea></div><div class="field"><label>Что важно другой стороне?</label><textarea id="winThem"></textarea></div><div class="field"><label>Какие варианты можем рассмотреть?</label><textarea id="winOptions"></textarea></div><button class="btn" data-action="build-win">Найти точки пересечения</button><div id="winOut" class="output" hidden></div></section>
  <section class="card"><h3>Конструктор вопросов</h3><div class="field"><label>Ситуация</label><textarea id="questionSituation" placeholder="Кратко опишите предмет переговоров"></textarea></div><button class="btn" data-action="build-questions">Подобрать вопросы</button><div id="questionsOut" class="output" hidden></div></section>
+ <section class="card"><h3>Фиксатор договорённости</h3><p>Превратите достигнутое решение в ясные действия. Если соглашения нет, зафиксируйте открытые вопросы и следующий шаг.</p>
+ <div class="field"><label>О чём договорились?</label><textarea id="agreementSubject" placeholder="Предмет договорённости и ожидаемый результат"></textarea></div>
+ <div class="field"><label>Кто и что делает?</label><textarea id="agreementActions" placeholder="Участник — конкретное действие и ответственность"></textarea></div>
+ <div class="field"><label>Сроки и этапы</label><textarea id="agreementDates" placeholder="Даты, промежуточные точки, зависимости"></textarea></div>
+ <div class="field"><label>Критерии выполнения</label><textarea id="agreementCriteria" placeholder="По каким наблюдаемым признакам поймём, что выполнено?"></textarea></div>
+ <div class="field"><label>Как сообщаем об изменениях и рисках?</label><textarea id="agreementRisks" placeholder="Кому, когда и каким способом сообщать о проблемах"></textarea></div>
+ <div class="field"><label>Когда и как проверим результат?</label><textarea id="agreementReview" placeholder="Дата проверки, участники и формат обратной связи"></textarea></div>
+ <button class="btn" data-action="build-agreement">Собрать резюме договорённости</button><div id="agreementOut" class="output" hidden></div></section>
  <section class="card"><h3>Уважительный отказ</h3><div class="field"><label>На что нужно отказать?</label><textarea id="noRequest" placeholder="Что от вас просят?"></textarea></div><div class="field"><label>Что вы можете предложить вместо этого?</label><textarea id="noAlternative" placeholder="Альтернатива, другой срок или формат (необязательно)"></textarea></div><button class="btn" data-action="build-no">Сформулировать отказ</button><div id="noOut" class="output" hidden></div></section>
  </div>`;
 }
@@ -1116,6 +1124,14 @@ document.addEventListener("click",e=>{
  if(a==="build-batna"){showOut("batnaOut",[["Альтернативы",val("batnaList")],["Лучшая альтернатива",val("batnaBest")],["Что проверить",val("batnaCheck")]])}
  if(a==="build-win"){showOut("winOut",[["Мои интересы",val("winMe")],["Интересы другой стороны",val("winThem")],["Варианты",val("winOptions")],["Вопрос для обсуждения","Какой вариант учитывает самое важное для обеих сторон?"]])}
  if(a==="build-questions"){const s=val("questionSituation");const txt=`Ситуация: ${s||"не указана"}\\n\\n• Что для вас здесь самое важное?\\n• Как вы предлагаете учесть это ограничение?\\n• Что должно измениться, чтобы решение стало приемлемым?\\n• Какие варианты мы ещё не рассмотрели?`;showTextOut("questionsOut",txt)}
+ if(a==="build-agreement"){showOut("agreementOut",[
+  ["Предмет и результат",val("agreementSubject")],
+  ["Действия и ответственность",val("agreementActions")],
+  ["Сроки и этапы",val("agreementDates")],
+  ["Критерии выполнения",val("agreementCriteria")],
+  ["Коммуникация о рисках",val("agreementRisks")],
+  ["Проверка результата",val("agreementReview")]
+ ])}
  if(a==="build-no"){const req=val("noRequest"),alt=val("noAlternative");const txt=`Спасибо, что обратились. Сейчас я не могу согласиться на: ${req||"это предложение"}.${alt?" Вместо этого могу предложить: "+alt+".":""} Давайте обсудим, подойдёт ли такой вариант.`;showTextOut("noOut",txt)}
 });
 function val(id){return document.getElementById(id)?.value?.trim()||""}
