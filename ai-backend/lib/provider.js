@@ -5,8 +5,11 @@ export class AIProviderNotConfiguredError extends Error {
   }
 }
 
+// Set to true only after a real provider adapter is implemented and integration-tested.
+const PROVIDER_ADAPTER_IMPLEMENTED = false;
+
 export function isProviderConfigured(env = process.env) {
-  return Boolean(env.AI_PROVIDER_URL && env.AI_PROVIDER_API_KEY);
+  return PROVIDER_ADAPTER_IMPLEMENTED && Boolean(env.AI_PROVIDER_URL && env.AI_PROVIDER_API_KEY);
 }
 
 // Provider-specific implementation is intentionally absent until a provider is selected.
