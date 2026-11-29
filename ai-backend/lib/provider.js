@@ -89,7 +89,7 @@ export async function createNegotiationReply({ scenario, messages, turn } = {}, 
         model: env.OPENAI_MODEL || DEFAULT_MODEL,
         instructions: buildInstructions(scenario),
         input: messages.map(message => ({ role: message.role, content: message.content })),
-        max_output_tokens: 400,
+        max_output_tokens: 300,
         store: false,
         text: { format: { type: "json_schema", name: "negotiation_turn", strict: true, schema: OUTPUT_SCHEMA } }
       }),
@@ -108,7 +108,7 @@ export async function createNegotiationReply({ scenario, messages, turn } = {}, 
     if (!structured || typeof structured.reply !== "string" || !structured.reply.trim() ||
         typeof structured.needsPause !== "boolean" ||
         !(structured.reason === null || typeof structured.reason === "string") ||
-        structured.reply.length > 2_000) {
+        structured.reply.length > 1_200) {
       throw new AIProviderRequestError("OpenAI returned an invalid negotiation turn");
     }
     return {
