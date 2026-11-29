@@ -71,7 +71,7 @@ function extractOutputText(payload) {
   return parts.join("\n").trim();
 }
 
-export async function createNegotiationReply({ scenario, messages, turn }, options = {}) {
+export async function createNegotiationReply({ scenario, messages, turn } = {}, options = {}) {
   const env = options.env || process.env;
   const fetchImpl = options.fetchImpl || fetch;
   if (!isProviderConfigured(env)) throw new AIProviderNotConfiguredError();
