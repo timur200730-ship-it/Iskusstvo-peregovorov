@@ -33,6 +33,7 @@ export function validateRespondPayload(body, getScenario) {
     let total = 0;
     for (const message of body.messages) {
       if (!message || typeof message !== "object" || Array.isArray(message) ||
+          Object.keys(message).some(key => !["role", "content"].includes(key)) ||
           !["user", "assistant"].includes(message.role) ||
           typeof message.content !== "string" ||
           message.content.trim().length === 0 ||
