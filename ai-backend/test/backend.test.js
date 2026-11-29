@@ -157,6 +157,7 @@ test("OpenAI adapter sends developer instructions and private scenario only serv
   assert.equal(captured.body.model, "gpt-6.2-sol");
   assert.equal(captured.body.store, false);
   assert.equal(captured.body.text.format.type, "json_schema");
+  assert.equal(captured.body.reasoning.effort, "medium");
   assert.equal(captured.body.input[0].role, "user");
   assert.match(captured.body.instructions, /ТВОИ СКРЫТЫЕ ЦЕЛИ/);
   assert.equal(result.reply, "Нам важно не пропустить проверку качества.");
