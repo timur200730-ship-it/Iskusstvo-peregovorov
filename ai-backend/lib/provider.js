@@ -1,0 +1,17 @@
+export class AIProviderNotConfiguredError extends Error {
+  constructor() {
+    super("AI provider is not configured");
+    this.name = "AIProviderNotConfiguredError";
+  }
+}
+
+export function isProviderConfigured(env = process.env) {
+  return Boolean(env.AI_PROVIDER_URL && env.AI_PROVIDER_API_KEY);
+}
+
+// Provider-specific implementation is intentionally absent until a provider is selected.
+// This adapter never fabricates a model response.
+export async function createNegotiationReply() {
+  if (!isProviderConfigured()) throw new AIProviderNotConfiguredError();
+  throw new Error("AI_PROVIDER_ADAPTER_NOT_IMPLEMENTED");
+}
