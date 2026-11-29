@@ -88,7 +88,7 @@ export default async function handler(req, res) {
       reply: result.reply.trim(),
       turn: body.turn + 1,
       scenarioState: { phase: "in_progress" },
-      safety: { needsPause: false, reason: null }
+      safety: result.safety
     });
   } catch (error) {
     if (error instanceof AIProviderNotConfiguredError) {
