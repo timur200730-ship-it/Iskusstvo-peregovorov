@@ -1,4 +1,4 @@
-const CACHE="cp-negotiation-v13";
+const CACHE="cp-negotiation-v14";
 const REQUIRED=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./sw.js"];
 const OPTIONAL=["./assets/rabochaya-tetrad.pdf","./assets/icon-180.png","./assets/icon.svg","./assets/icon-192.png","./assets/icon-512.png"];
 for(let n=1;n<=32;n++)OPTIONAL.push(`./assets/slide-${String(n).padStart(2,"0")}.jpg`);
@@ -6,11 +6,8 @@ for(let n=1;n<=32;n++)OPTIONAL.push(`./assets/slide-${String(n).padStart(2,"0")}
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
+  // The app shell is the only install-blocking requirement.
   await cache.addAll(REQUIRED);
-  await Promise.allSettled(OPTIONAL.map(async url=>{
-   try{const response=await fetch(url,{cache:"reload"});if(response.ok)await cache.put(url,response);}
-   catch(error){console.warn("Optional offline asset was not cached:",url);}
-  }));
   await self.skipWaiting();
  })());
 });
@@ -18,8 +15,23 @@ self.addEventListener("install",event=>{
 self.addEventListener("activate",event=>{
  event.waitUntil((async()=>{
   const keys=await caches.keys();
-  await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));
+  await Promise.all(keys.filter(key=>key.startsWith("cp-negotiation-")&&key!==CACHE).map(key=>caches.delete(key)));
   await self.clients.claim();
+ })());
+});
+
+self.addEventListener("message",event=>{
+ if(event.data?.type!=="CACHE_OPTIONAL")return;
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  // Cache optional teaching materials separately so they can never delay app startup.
+  for(let i=0;i<OPTIONAL.length;i+=4){
+   await Promise.allSettled(OPTIONAL.slice(i,i+4).map(async url=>{
+    if(await cache.match(url))return;
+    const response=await fetch(url,{cache:"reload"});
+    if(response.ok)await cache.put(url,response);
+   }));
+  }
  })());
 });
 
