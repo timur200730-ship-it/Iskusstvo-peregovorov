@@ -88,14 +88,15 @@ const toolNames = [
 ];
 
 const KEY = "cp-negotiation-pwa-v1";
+const AI_API_BASE = "https://iskusstvo-peregovorov-ai-git-moderni-dd0789-timur200730-ship-it.vercel.app";
 let state = loadState();
 let currentView = "home";
 let currentLesson = null;
 let deferredPrompt = null;
 
 function loadState(){
- try{return Object.assign({done:[],notes:{},generalNote:"",profile:{name:"",format:"self",theme:"dark"}},JSON.parse(localStorage.getItem(KEY)||"{}"))}
- catch(e){return {done:[],notes:{},generalNote:"",profile:{name:"",format:"self",theme:"dark"}}}
+ try{return Object.assign({done:[],notes:{},generalNote:"",profile:{name:"",format:"self",theme:"dark"},aiConversation:null},JSON.parse(localStorage.getItem(KEY)||"{}"))}
+ catch(e){return {done:[],notes:{},generalNote:"",profile:{name:"",format:"self",theme:"dark"},aiConversation:null}}
 }
 function saveState(){
  try{localStorage.setItem(KEY,JSON.stringify(state));return true}
@@ -119,7 +120,81 @@ function render(){
  if(currentView==="notes") app.innerHTML=notesView();
  if(currentView==="profile") app.innerHTML=profileView();
  if(currentView==="about") app.innerHTML=aboutView();
+ if(currentView==="ai") app.innerHTML=aiView();
  bindDynamic();
+}
+function aiView(){
+ const session=state.aiConversation;
+ if(!session){
+  return `<div class="eyebrow">Онлайн-тренажёр</div><h2>ИИ-собеседник</h2>
+   <p class="lead">Потренируйтесь вести переговоры с виртуальным участником, который отстаивает собственные интересы, задаёт вопросы и не обязан соглашаться с вами.</p>
+   <div class="ai-scenario-grid">
+    <button class="card ai-scenario" data-action="ai-start" data-scenario="work_project_deadline_v1"><span class="pill">Профессиональный сценарий</span><h3>Сроки и качество проекта</h3><p>Вы обсуждаете с руководителем команды запуск проекта. Срок важен, но качество и ресурсы ограничены.</p><b>Начать переговоры →</b></button>
+    <button class="card ai-scenario" data-action="ai-start" data-scenario="everyday_family_trip_v1"><span class="pill">Повседневный сценарий</span><h3>Семейная поездка</h3><p>Вы согласуете с близким человеком бюджет, формат отдыха, дорогу и ожидания.</p><b>Начать переговоры →</b></button>
+   </div>
+   <div class="ai-privacy-note"><b>Как работает онлайн-режим</b><p>Ваши реплики отправляются на сервер и передаются OpenAI для генерации ответа. История диалога хранится локально в браузере на этом устройстве. Не вводите пароли, платёжные данные и другую чувствительную информацию. Для работы нужен интернет.</p></div>
+   <div class="footer-note">Офлайн-симуляция «Мост над пропастью» остаётся доступной в разделе «Инструменты».</div>`;
+ }
+ const title=session.scenarioId==="work_project_deadline_v1"?"Сроки и качество проекта":"Семейная поездка";
+ const messages=(session.messages||[]).map((m)=>'<div class="ai-message '+(m.role==="user"?"ai-user":"ai-partner")+'"><span>'+(m.role==="user"?"Вы":"Собеседник")+'</span><p>'+esc(m.content)+'</p></div>').join("");
+ const userTurns=(session.messages||[]).filter(m=>m.role==="user").length;
+ const safety=session.safety?.needsPause;
+ const error=session.errorCode==="AI_NOT_CONFIGURED"?"Онлайн-собеседник пока не подключён: на сервере ещё не задан ключ OpenAI API. Ваш текст сохранён, офлайн-тренажёр продолжает работать.":session.errorCode==="AI_UNAVAILABLE"?"Сервис ИИ временно недоступен. Попробуйте повторить запрос позже.":session.errorCode==="ORIGIN_NOT_ALLOWED"?"Адрес приложения пока не добавлен в список разрешённых сервером.":session.errorCode?"Не удалось получить ответ сервера ("+esc(session.errorCode)+").":"";
+ return `<div class="eyebrow">Онлайн-тренажёр • ${userTurns} из 6 реплик</div><div class="ai-chat-head"><div><h2>${title}</h2><p class="small">Роль собеседника раскрывается постепенно. Его задача — вести реалистичные переговоры, а не подсказывать правильные ответы.</p></div><button class="btn ghost" data-action="ai-reset">Завершить</button></div>
+  <section class="ai-chat card" aria-label="Диалог с ИИ-собеседником">
+   <div class="ai-chat-log" id="aiChatLog" aria-live="polite">${messages||'<p class="small">Подготовка диалога…</p>'}</div>
+   ${session.pending?'<div class="ai-thinking" role="status">Собеседник обдумывает ответ…</div>':""}
+   ${error?'<div class="ai-error" role="alert">'+error+'</div>':""}
+   ${safety?'<div class="ai-safety" role="alert"><b>Симуляция остановлена</b><p>'+esc(session.safety.reason||"В разговоре затронута тема безопасности.")+'</p><p>В реальной ситуации приоритет — ваша безопасность, а не продолжение переговорной техники.</p></div>':""}
+   ${session.ended?'<div class="ai-finished"><b>Диалог завершён</b><p>Сохраните разговор в «Мои записи» и отметьте, какие интересы удалось выяснить, где вы проверяли гипотезы и как завершили переговоры.</p><button class="btn secondary" data-action="ai-save">Сохранить диалог в мои записи</button></div>':!safety?'<div class="field"><label for="aiReply">Ваша реплика</label><textarea id="aiReply" rows="3" maxlength="800" placeholder="Ответьте собеседнику своими словами…"></textarea><p class="small">До 800 символов. Не отправляйте персональные секреты.</p></div><button class="btn" data-action="ai-send" '+(session.pending||userTurns>=6?"disabled":"")+'>Отправить реплику</button>':""}
+  </section>
+  <p class="small">Это учебная симуляция. Она не предсказывает поведение реального человека и не заменяет профессиональную помощь в небезопасной ситуации.</p>`;
+}
+function createAISessionId(){
+ try{return "neg-"+crypto.randomUUID();}
+ catch(e){return "neg-"+Date.now()+"-"+Math.random().toString(36).slice(2,10);}
+}
+async function sendAIMessage(text){
+ const session=state.aiConversation;
+ if(!session||session.pending||session.ended||session.safety?.needsPause)return;
+ const message=String(text||"").trim();
+ if(message.length<2){toast("Напишите реплику, чтобы начать разговор.");return;}
+ if(message.length>800){toast("Сократите реплику до 800 символов.");return;}
+ const userTurns=(session.messages||[]).filter(m=>m.role==="user").length;
+ if(userTurns>=6){session.ended=true;saveState();render();return;}
+ session.messages.push({role:"user",content:message});
+ session.pending=true;session.errorCode="";session.turn=userTurns+1;
+ saveState();render();
+ try{
+  const response=await fetch(AI_API_BASE+"/api/negotiation/respond",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({scenarioId:session.scenarioId,sessionId:session.sessionId,turn:session.turn,messages:session.messages})
+  });
+  let payload={};
+  try{payload=await response.json();}catch(e){}
+  if(!response.ok){
+   session.pending=false;
+   session.errorCode=payload?.error?.code||"AI_UNAVAILABLE";
+   saveState();render();return;
+  }
+  if(typeof payload.reply!=="string"||!payload.reply.trim())throw new Error("INVALID_RESPONSE");
+  session.messages.push({role:"assistant",content:payload.reply.trim()});
+  session.pending=false;session.safety=payload.safety||{needsPause:false,reason:null};
+  session.ended=Boolean(session.safety.needsPause)||session.messages.filter(m=>m.role==="user").length>=6;
+  session.errorCode="";
+  saveState();render();
+ }catch(error){
+  session.pending=false;session.errorCode=error?.message==="INVALID_RESPONSE"?"AI_INVALID_RESPONSE":"NETWORK_ERROR";
+  saveState();render();
+ }
+}
+function saveAIConversation(){
+ const session=state.aiConversation;if(!session)return;
+ const title=session.scenarioId==="work_project_deadline_v1"?"Сроки и качество проекта":"Семейная поездка";
+ const transcript="ИИ-собеседник — "+title+"\n\n"+(session.messages||[]).map(m=>(m.role==="user"?"Я":"Собеседник")+": "+m.content).join("\n\n")+"\n\nРефлексия: какие интересы удалось выяснить? Какие гипотезы подтвердились? Где вы обозначили свои границы? Чем завершился разговор?";
+ state.generalNote=(state.generalNote?state.generalNote+"\n\n":"")+transcript;
+ if(saveState())toast("Диалог сохранён в мои записи");
 }
 function homeView(){
  const pct=progress();
@@ -1219,6 +1294,21 @@ document.addEventListener("click",e=>{
  const themeChoice=e.target.closest("[data-theme-choice]");if(themeChoice){state.profile.theme=themeChoice.dataset.themeChoice;if(saveState()){render();toast("Цветовая схема изменена");}return;}
  const action=e.target.closest("[data-action]");if(!action)return;
  const a=action.dataset.action;
+ if(a==="ai-start"){
+  const scenarioId=action.dataset.scenario;
+  if(!["work_project_deadline_v1","everyday_family_trip_v1"].includes(scenarioId))return;
+  state.aiConversation={scenarioId,sessionId:createAISessionId(),messages:[],pending:false,ended:false,turn:0,errorCode:"",safety:null};
+  saveState();void sendAIMessage("Здравствуйте. Давайте обсудим ситуацию.");return;
+ }
+ if(a==="ai-send"){
+  const field=document.getElementById("aiReply"),reply=field?.value.trim()||"";
+  void sendAIMessage(reply);return;
+ }
+ if(a==="ai-reset"){
+  if(confirm("Завершить текущий диалог? Он останется в истории приложения до очистки данных браузера.")){state.aiConversation=null;saveState();render();}
+  return;
+ }
+ if(a==="ai-save"){saveAIConversation();return;}
  if(a==="check-quiz"){
   const key=action.dataset.key,quiz=lessonGuides[key]?.quiz;
   const selected=document.querySelector('input[name="lesson-quiz-'+key+'"]:checked');
