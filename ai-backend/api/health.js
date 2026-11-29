@@ -10,6 +10,7 @@ export default function handler(req, res) {
     status: "ok",
     service: "negotiation-ai-backend",
     aiConfigured: isProviderConfigured(),
+    model: process.env.OPENAI_MODEL || "gpt-6.2-sol",
     timestamp: new Date().toISOString()
   });
 }
