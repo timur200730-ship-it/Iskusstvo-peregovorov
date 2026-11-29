@@ -67,6 +67,9 @@ export default async function handler(req, res) {
     try { body = JSON.parse(body); } catch { return sendError(res, 400, "INVALID_JSON", "Не удалось прочитать JSON."); }
   }
   if (!body || typeof body !== "object") return sendError(res, 400, "INVALID_REQUEST", "Проверьте данные запроса.");
+  if (getContentLengthBytes(JSON.stringify(body)) > LIMITS.bodyBytes) {
+    return sendError(res, 413, "PAYLOAD_TOO_LARGE", "Запрос слишком большой.");
+  }
 
   const validation = validateRespondPayload(body, getScenario);
   if (!validation.ok) return sendError(res, 400, "INVALID_REQUEST", "Проверьте данные запроса.", { details: validation.errors });
