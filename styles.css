@@ -348,3 +348,15 @@ body.viewer-open{overflow:hidden}
 .lab-shell textarea{width:100%;min-height:88px;resize:vertical}
 .lab-shell button:disabled{opacity:.55;cursor:not-allowed}
 .lab-feedback .small{margin-top:8px;color:var(--muted)}
+
+/* Адаптивный сценарный диалог */
+.dialogue-partner{margin:14px 0;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--panel2)}
+.dialogue-partner p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.dialogue-log{display:grid;gap:10px;margin:16px 0;max-height:440px;overflow:auto;padding:2px}
+.dialogue-message{max-width:88%;padding:11px 13px;border:1px solid var(--line);border-radius:14px;line-height:1.55}
+.dialogue-message p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dialogue-message.from-partner{justify-self:start;background:var(--panel2);border-top-left-radius:4px}
+.dialogue-message.from-user{justify-self:end;background:rgba(218,166,68,.12);border-color:rgba(218,166,68,.35);border-top-right-radius:4px}
+.dialogue-speaker{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.dialogue-input{margin-top:14px}
+.dialogue-input textarea{min-height:100px}
