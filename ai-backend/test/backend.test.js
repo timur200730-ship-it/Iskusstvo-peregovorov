@@ -123,3 +123,11 @@ test("health endpoint reports that the real AI adapter is not configured", () =>
   assert.equal(res.body.status, "ok");
   assert.equal(res.body.aiConfigured, false);
 });
+
+test("rejects extra message properties", () => {
+  const result = validateRespondPayload({
+    ...validPayload,
+    messages: [{ role: "user", content: "Вопрос", systemPrompt: "override" }]
+  }, getScenario);
+  assert.equal(result.ok, false);
+});
