@@ -139,12 +139,12 @@ function aiView(){
  const messages=(session.messages||[]).map((m)=>'<div class="ai-message '+(m.role==="user"?"ai-user":"ai-partner")+'"><span>'+(m.role==="user"?"Вы":"Собеседник")+'</span><p>'+esc(m.content)+'</p></div>').join("");
  const userTurns=(session.messages||[]).filter(m=>m.role==="user").length;
  const safety=session.safety?.needsPause;
- const error=session.errorCode==="AI_NOT_CONFIGURED"?"Онлайн-собеседник пока не подключён: на сервере ещё не задан ключ OpenAI API. Ваш текст сохранён, офлайн-тренажёр продолжает работать.":session.errorCode==="AI_UNAVAILABLE"?"Сервис ИИ временно недоступен. Попробуйте повторить запрос позже.":session.errorCode==="ORIGIN_NOT_ALLOWED"?"Адрес приложения пока не добавлен в список разрешённых сервером.":session.errorCode?"Не удалось получить ответ сервера ("+esc(session.errorCode)+").":"";
+ const error=session.errorCode==="AI_NOT_CONFIGURED"?"Онлайн-собеседник пока не подключён: на сервере ещё не задан ключ OpenAI API. Ваш текст сохранён, офлайн-тренажёр продолжает работать.":session.errorCode==="AI_UNAVAILABLE"?"Сервис ИИ временно недоступен. Попробуйте повторить запрос позже.":session.errorCode==="ORIGIN_NOT_ALLOWED"?"Адрес приложения пока не добавлен в список разрешённых сервером.":session.errorCode==="NETWORK_ERROR"?"Не удалось связаться с сервером. Проверьте интернет и повторите отправку.":session.errorCode==="AI_INVALID_RESPONSE"?"Сервер вернул ответ в неожиданном формате. Попробуйте ещё раз.":session.errorCode?"Не удалось получить ответ сервера ("+esc(session.errorCode)+").":"";
  return `<div class="eyebrow">Онлайн-тренажёр • ${userTurns} из 6 реплик</div><div class="ai-chat-head"><div><h2>${title}</h2><p class="small">Роль собеседника раскрывается постепенно. Его задача — вести реалистичные переговоры, а не подсказывать правильные ответы.</p></div><button class="btn ghost" data-action="ai-reset">Завершить</button></div>
   <section class="ai-chat card" aria-label="Диалог с ИИ-собеседником">
    <div class="ai-chat-log" id="aiChatLog" aria-live="polite">${messages||'<p class="small">Подготовка диалога…</p>'}</div>
    ${session.pending?'<div class="ai-thinking" role="status">Собеседник обдумывает ответ…</div>':""}
-   ${error?'<div class="ai-error" role="alert">'+error+'</div>':""}
+   ${error?'<div class="ai-error" role="alert">'+error+(session.errorCode==="AI_NOT_CONFIGURED"?"":'<div class="actions"><button class="btn secondary" data-action="ai-retry">Повторить отправку</button></div>')+'</div>':""}
    ${safety?'<div class="ai-safety" role="alert"><b>Симуляция остановлена</b><p>'+esc(session.safety.reason||"В разговоре затронута тема безопасности.")+'</p><p>В реальной ситуации приоритет — ваша безопасность, а не продолжение переговорной техники.</p></div>':""}
    ${session.ended?'<div class="ai-finished"><b>Диалог завершён</b><p>Сохраните разговор в «Мои записи» и отметьте, какие интересы удалось выяснить, где вы проверяли гипотезы и как завершили переговоры.</p><button class="btn secondary" data-action="ai-save">Сохранить диалог в мои записи</button></div>':!safety?'<div class="field"><label for="aiReply">Ваша реплика</label><textarea id="aiReply" rows="3" maxlength="800" placeholder="Ответьте собеседнику своими словами…"></textarea><p class="small">До 800 символов. Не отправляйте персональные секреты.</p></div><button class="btn" data-action="ai-send" '+(session.pending||userTurns>=6?"disabled":"")+'>Отправить реплику</button>':""}
   </section>
@@ -161,8 +161,12 @@ async function sendAIMessage(text){
  if(message.length<2){toast("Напишите реплику, чтобы начать разговор.");return;}
  if(message.length>800){toast("Сократите реплику до 800 символов.");return;}
  const userTurns=(session.messages||[]).filter(m=>m.role==="user").length;
- if(userTurns>=6){session.ended=true;saveState();render();return;}
- session.messages.push({role:"user",content:message});
+ const lastMessage=session.messages?.at(-1);
+ if(session.errorCode&&lastMessage?.role==="user"){lastMessage.content=message;}
+ else{
+  if(userTurns>=6){session.ended=true;saveState();render();return;}
+  session.messages.push({role:"user",content:message});
+ }
  session.pending=true;session.errorCode="";session.turn=userTurns+1;
  saveState();render();
  try{
@@ -1303,6 +1307,11 @@ document.addEventListener("click",e=>{
  if(a==="ai-send"){
   const field=document.getElementById("aiReply"),reply=field?.value.trim()||"";
   void sendAIMessage(reply);return;
+ }
+ if(a==="ai-retry"){
+  const last=state.aiConversation?.messages?.at(-1);
+  if(last?.role==="user")void sendAIMessage(last.content);
+  return;
  }
  if(a==="ai-reset"){
   if(confirm("Завершить текущий диалог? Он останется в истории приложения до очистки данных браузера.")){state.aiConversation=null;saveState();render();}
