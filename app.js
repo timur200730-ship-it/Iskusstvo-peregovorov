@@ -146,9 +146,36 @@ function aiView(){
    ${session.pending?'<div class="ai-thinking" role="status">Собеседник обдумывает ответ…</div>':""}
    ${error?'<div class="ai-error" role="alert">'+error+(session.errorCode==="AI_NOT_CONFIGURED"?"":'<div class="actions"><button class="btn secondary" data-action="ai-retry">Повторить отправку</button></div>')+'</div>':""}
    ${safety?'<div class="ai-safety" role="alert"><b>Симуляция остановлена</b><p>'+esc(session.safety.reason||"В разговоре затронута тема безопасности.")+'</p><p>В реальной ситуации приоритет — ваша безопасность, а не продолжение переговорной техники.</p></div>':""}
-   ${session.ended?'<div class="ai-finished"><b>Диалог завершён</b><p>Сохраните разговор в «Мои записи» и отметьте, какие интересы удалось выяснить, где вы проверяли гипотезы и как завершили переговоры.</p><button class="btn secondary" data-action="ai-save">Сохранить диалог в мои записи</button></div>':!safety?'<div class="field"><label for="aiReply">Ваша реплика</label><textarea id="aiReply" rows="3" maxlength="800" placeholder="Ответьте собеседнику своими словами…"></textarea><p class="small">До 800 символов. Не отправляйте персональные секреты.</p></div><button class="btn" data-action="ai-send" '+(session.pending||userTurns>=6?"disabled":"")+'>Отправить реплику</button>':""}
+   ${session.ended?'<div class="ai-finished"><b>Диалог завершён</b>'+renderAIDebrief(session)+'<button class="btn secondary" data-action="ai-save">Сохранить диалог и разбор в мои записи</button></div>':!safety?'<div class="field"><label for="aiReply">Ваша реплика</label><textarea id="aiReply" rows="3" maxlength="800" placeholder="Ответьте собеседнику своими словами…"></textarea><p class="small">До 800 символов. Не отправляйте персональные секреты.</p></div><button class="btn" data-action="ai-send" '+(session.pending||userTurns>=6?"disabled":"")+'>Отправить реплику</button>':""}
   </section>
   <p class="small">Это учебная симуляция. Она не предсказывает поведение реального человека и не заменяет профессиональную помощь в небезопасной ситуации.</p>`;
+}
+function renderAIDebrief(session){
+ if(session.debriefPending)return '<p class="small">Методист анализирует ход переговоров…</p>';
+ if(!session.debrief)return '<p>Можно получить отдельный методический разбор: сильные стороны, зоны роста, наблюдения по пяти критериям и упражнение для следующей тренировки.</p><button class="btn" data-action="ai-debrief" '+((session.messages||[]).length<2?"disabled":"")+'>Получить разбор переговоров</button>'+(session.debriefError?'<p class="small">'+esc(session.debriefError)+'</p>':"");
+ const d=session.debrief;
+ const criteria={interest_discovery:"Выяснение интересов",listening:"Слушание",clarity_and_boundaries:"Ясность и границы",options_and_criteria:"Варианты и критерии",agreement_and_next_step:"Договорённость и следующий шаг"};
+ return '<div class="ai-debrief"><h3>Методический разбор</h3><p>'+esc(d.summary)+'</p><b>Что получилось</b><ul>'+d.strengths.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><b>Что можно усилить</b><ul>'+d.growthAreas.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><div class="ai-observations">'+d.observations.map(x=>'<div><b>'+esc(criteria[x.criterion]||x.criterion)+' · '+esc(x.rating)+'/5</b><p>Наблюдение: '+esc(x.evidence)+'</p><p>Попробуйте: '+esc(x.suggestion)+'</p></div>').join("")+'</div><b>Какие вопросы ещё стоило задать</b><ul>'+d.missedQuestions.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><div class="callout"><b>Следующая тренировка</b><p>'+esc(d.nextPractice)+'</p></div><p class="small">Оценки — учебные наблюдения по тексту этого диалога, а не объективный тест навыков или личности.</p></div>';
+}
+async function requestAIDebrief(){
+ const session=state.aiConversation;
+ if(!session||session.debriefPending||session.debrief||(session.messages||[]).length<2)return;
+ session.debriefPending=true;session.debriefError="";saveState();render();
+ try{
+  const response=await fetch(AI_API_BASE+"/api/negotiation/debrief",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({scenarioId:session.scenarioId,sessionId:session.sessionId,messages:session.messages})
+  });
+  let payload={};try{payload=await response.json();}catch(e){}
+  if(!response.ok)throw new Error(payload?.error?.code||"AI_UNAVAILABLE");
+  if(!payload.debrief||!Array.isArray(payload.debrief.observations))throw new Error("AI_INVALID_DEBRIEF");
+  session.debrief=payload.debrief;session.debriefPending=false;session.debriefError="";
+  saveState();render();
+ }catch(error){
+  session.debriefPending=false;
+  session.debriefError=error?.message==="AI_NOT_CONFIGURED"?"Методический разбор станет доступен после подключения ключа OpenAI API.":"Не удалось получить разбор. Попробуйте ещё раз.";
+  saveState();render();
+ }
 }
 function createAISessionId(){
  try{return "neg-"+crypto.randomUUID();}
@@ -1317,6 +1344,7 @@ document.addEventListener("click",e=>{
   if(confirm("Завершить текущий диалог? Он останется в истории приложения до очистки данных браузера.")){state.aiConversation=null;saveState();render();}
   return;
  }
+ if(a==="ai-debrief"){void requestAIDebrief();return;}
  if(a==="ai-save"){saveAIConversation();return;}
  if(a==="check-quiz"){
   const key=action.dataset.key,quiz=lessonGuides[key]?.quiz;
