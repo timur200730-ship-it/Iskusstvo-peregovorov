@@ -42,10 +42,9 @@ vercel dev
 
 ## Переменные окружения
 
-- `ALLOWED_ORIGINS` — список разрешённых origin через запятую, без завершающего слеша.
 - `OPENAI_API_KEY` — секретный ключ OpenAI, только серверная переменная Vercel.
 - `OPENAI_MODEL` — необязательный идентификатор модели; по умолчанию `gpt-6.2-sol`.
-- `ALLOWED_ORIGINS` — production-origin клиентского PWA и согласованные preview-origin.
+- `ALLOWED_ORIGINS` — production-origin клиентского PWA и согласованные preview-origin, через запятую.
 
 Не добавляйте реальные значения секретов в GitHub, клиентский код, `.env.example` или файлы конфигурации. Никогда не используйте префиксы `NEXT_PUBLIC_` или `VITE_` для ключа.
 
