@@ -177,3 +177,26 @@ test("OpenAI adapter rejects provider errors without leaking response details", 
     error => error instanceof AIProviderRequestError && !error.message.includes("private provider diagnostic")
   );
 });
+
+test("OpenAI adapter can return a safety pause", async () => {
+  const result = await createNegotiationReply({
+    scenario: getScenario("everyday_family_trip_v1"),
+    messages: [{ role: "user", content: "Мне угрожают, и я боюсь возвращаться домой." }],
+    turn: 1
+  }, {
+    env: { OPENAI_API_KEY: "test-secret" },
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        output_text: JSON.stringify({
+          reply: "Давайте остановим симуляцию. Сейчас важнее ваша безопасность.",
+          needsPause: true,
+          reason: "Вы описали угрозу и возможную опасность."
+        })
+      })
+    })
+  });
+  assert.equal(result.safety.needsPause, true);
+  assert.match(result.safety.reason, /опасность/);
+});
