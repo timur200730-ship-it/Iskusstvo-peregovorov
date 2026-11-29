@@ -123,10 +123,53 @@ function render(){
  if(currentView==="ai") app.innerHTML=aiView();
  bindDynamic();
 }
+let pilotLoginPending=false;
+let pilotLoginError="";
+function getPilotToken(){
+ try{return sessionStorage.getItem("cp-negotiation-pilot-token")||"";}
+ catch(e){return "";}
+}
+function clearPilotToken(){
+ try{sessionStorage.removeItem("cp-negotiation-pilot-token");}catch(e){}
+}
+async function loginPilot(){
+ if(pilotLoginPending)return;
+ const field=document.getElementById("pilotInviteCode");
+ const inviteCode=field?.value.trim()||"";
+ if(inviteCode.length<8){pilotLoginError="Введите код приглашения.";render();return;}
+ pilotLoginPending=true;pilotLoginError="";render();
+ try{
+  const response=await fetch(AI_API_BASE+"/api/pilot/session",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({inviteCode})
+  });
+  let payload={};try{payload=await response.json();}catch(e){}
+  if(!response.ok)throw new Error(payload?.error?.code||"PILOT_LOGIN_FAILED");
+  if(typeof payload.accessToken!=="string"||!payload.accessToken)throw new Error("PILOT_LOGIN_FAILED");
+  sessionStorage.setItem("cp-negotiation-pilot-token",payload.accessToken);
+  pilotLoginError="";pilotLoginPending=false;render();toast("Доступ к пилоту открыт");
+ }catch(error){
+  pilotLoginPending=false;
+  pilotLoginError=error?.message==="INVALID_INVITE_CODE"?"Код приглашения не подошёл. Проверьте его и попробуйте ещё раз.":error?.message==="RATE_LIMITED"?"Слишком много попыток. Подождите минуту.":"Не удалось проверить код. Проверьте подключение и попробуйте ещё раз.";
+  render();
+ }
+}
 function aiView(){
  const session=state.aiConversation;
+ if(!getPilotToken()){
+  return `<div class="eyebrow">Закрытый пилот</div><h2>Доступ по приглашению</h2>
+   <p class="lead">ИИ-собеседник проходит закрытое тестирование. Введите код приглашения, который вы получили от организатора.</p>
+   <section class="card pilot-login">
+    <div class="field"><label for="pilotInviteCode">Код приглашения</label><input id="pilotInviteCode" type="password" autocomplete="one-time-code" maxlength="128" placeholder="Введите код" ${pilotLoginPending?"disabled":""}></div>
+    ${pilotLoginError?'<p class="ai-error" role="alert">'+esc(pilotLoginError)+'</p>':""}
+    <button class="btn" data-action="pilot-login" ${pilotLoginPending?"disabled":""}>${pilotLoginPending?"Проверяем код…":"Войти в пилот"}</button>
+    <p class="small">Код проверяется на защищённом сервере и не сохраняется в браузере. После проверки браузер получает временный доступ на 12 часов. Не пересылайте код посторонним.</p>
+    ${session?'<p class="small">Ваша предыдущая беседа сохранена на этом устройстве и будет доступна после повторного входа.</p>':""}
+   </section>
+   <div class="footer-note">Офлайн-тренажёр курса доступен без кода приглашения.</div>`;
+ }
  if(!session){
-  return `<div class="eyebrow">Онлайн-тренажёр</div><h2>ИИ-собеседник</h2>
+  return `<div class="eyebrow">Закрытый пилот</div><div class="ai-chat-head"><h2>ИИ-собеседник</h2><button class="btn ghost" data-action="pilot-logout">Выйти</button></div>
    <p class="lead">Потренируйтесь вести переговоры с виртуальным участником, который отстаивает собственные интересы, задаёт вопросы и не обязан соглашаться с вами.</p>
    <div class="ai-scenario-grid">
     <button class="card ai-scenario" data-action="ai-start" data-scenario="work_project_deadline_v1"><span class="pill">Профессиональный сценарий</span><h3>Сроки и качество проекта</h3><p>Вы обсуждаете с руководителем команды запуск проекта. Срок важен, но качество и ресурсы ограничены.</p><b>Начать переговоры →</b></button>
@@ -164,15 +207,18 @@ async function requestAIDebrief(){
  try{
   const response=await fetch(AI_API_BASE+"/api/negotiation/debrief",{
    method:"POST",headers:{"Content-Type":"application/json"},
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+getPilotToken()},
    body:JSON.stringify({scenarioId:session.scenarioId,sessionId:session.sessionId,messages:session.messages})
   });
   let payload={};try{payload=await response.json();}catch(e){}
+  if(response.status===401||response.status===403){clearPilotToken();throw new Error("PILOT_ACCESS_REQUIRED");}
   if(!response.ok)throw new Error(payload?.error?.code||"AI_UNAVAILABLE");
   if(!payload.debrief||!Array.isArray(payload.debrief.observations))throw new Error("AI_INVALID_DEBRIEF");
   session.debrief=payload.debrief;session.debriefPending=false;session.debriefError="";
   saveState();render();
  }catch(error){
   session.debriefPending=false;
+  if(error?.message==="PILOT_ACCESS_REQUIRED"){clearPilotToken();session.debriefError="Доступ истёк. Войдите по коду приглашения ещё раз.";saveState();render();return;}
   session.debriefError=error?.message==="AI_NOT_CONFIGURED"?"Методический разбор станет доступен после подключения ключа OpenAI API.":"Не удалось получить разбор. Попробуйте ещё раз.";
   saveState();render();
  }
@@ -200,12 +246,14 @@ async function sendAIMessage(text){
   const response=await fetch(AI_API_BASE+"/api/negotiation/respond",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+getPilotToken()},
    body:JSON.stringify({scenarioId:session.scenarioId,sessionId:session.sessionId,turn:session.turn,messages:session.messages})
   });
   let payload={};
   try{payload=await response.json();}catch(e){}
   if(!response.ok){
    session.pending=false;
+   if(response.status===401||response.status===403){clearPilotToken();session.errorCode="PILOT_ACCESS_REQUIRED";saveState();render();return;}
    session.errorCode=payload?.error?.code||"AI_UNAVAILABLE";
    saveState();render();return;
   }
@@ -1329,7 +1377,10 @@ document.addEventListener("click",e=>{
  const themeChoice=e.target.closest("[data-theme-choice]");if(themeChoice){state.profile.theme=themeChoice.dataset.themeChoice;if(saveState()){render();toast("Цветовая схема изменена");}return;}
  const action=e.target.closest("[data-action]");if(!action)return;
  const a=action.dataset.action;
+ if(a==="pilot-login"){void loginPilot();return;}
+ if(a==="pilot-logout"){clearPilotToken();pilotLoginError="";render();return;}
  if(a==="ai-start"){
+  if(!getPilotToken()){render();return;}
   const scenarioId=action.dataset.scenario;
   if(!["work_project_deadline_v1","everyday_family_trip_v1"].includes(scenarioId))return;
   state.aiConversation={scenarioId,sessionId:createAISessionId(),messages:[],pending:false,ended:false,turn:0,errorCode:"",safety:null};
