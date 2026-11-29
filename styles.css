@@ -323,3 +323,21 @@ body.viewer-open{overflow:hidden}
 .lesson-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .lesson-pager .btn{min-height:44px}
 @media(max-width:480px){.lesson-pager{align-items:stretch;flex-direction:column}.lesson-pager .btn{width:100%}}
+
+/* v1.4 — negotiation simulation lab */
+.lab-shell{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.lab-shell h3{margin:8px 0}.lab-shell h4{margin:18px 0 10px;line-height:1.45}
+.lab-scenario-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.lab-pick,.lab-choice{display:block;width:100%;padding:13px;text-align:left;border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer;line-height:1.5}
+.lab-pick span{display:block;margin-top:5px;color:var(--muted);font-size:13px}
+.lab-pick.selected,.lab-choice:focus,.lab-choice:hover{border-color:var(--gold);background:rgba(218,166,68,.10)}
+.lab-role{margin:16px 0;padding:14px;border-left:4px solid var(--gold);border-radius:10px;background:rgba(218,166,68,.09)}
+.lab-role p{margin:7px 0 0;line-height:1.6}
+.lab-choices{display:grid;gap:9px;margin:14px 0}
+.lab-choice:disabled{opacity:.65;cursor:default}
+.lab-feedback{margin:12px 0;padding:12px;border-radius:12px;background:rgba(90,145,120,.10);line-height:1.55}
+.lab-feedback:empty{display:none}
+.lab-ratings{display:grid;gap:10px;margin:14px 0}
+.lab-ratings label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.lab-ratings select{max-width:145px}
+@media(max-width:560px){.lab-scenario-grid{grid-template-columns:1fr}.lab-shell{padding:14px}.lab-ratings label{align-items:flex-start;flex-direction:column}.lab-ratings select{max-width:none;width:100%}}
