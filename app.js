@@ -984,10 +984,11 @@ const negotiationLabScenarios = {
  }
 };
 
+function dialogueOpening(scenarioKey){return scenarioKey==="work"?"Мы уже обозначили срок клиенту. Я не хочу, чтобы обсуждение снова закончилось переносом.":"Я хочу, чтобы мы уже определились с поездкой. Но не хочу потом переживать из-за денег и усталости.";}
 function renderNegotiationDialogue(session){
  const scenario=negotiationLabScenarios[session.scenario],otherRole=(session.role+1)%scenario.roles.length;
  const dialogue=session.dialogue||{turns:[],rapport:0,openness:0,ended:false};
- const opening=session.scenario==="work"?"Мы уже обозначили срок клиенту. Я не хочу, чтобы обсуждение снова закончилось переносом.":"Я хочу, чтобы мы уже определились с поездкой. Но не хочу потом переживать из-за денег и усталости.";
+ const opening=dialogueOpening(session.scenario);
  const messages=dialogue.turns.map((turn,i)=>'<div class="dialogue-message '+(turn.from==="user"?"from-user":"from-partner")+'"><span class="dialogue-speaker">'+(turn.from==="user"?"Вы":"Собеседник")+'</span><p>'+esc(turn.text)+'</p></div>').join("");
  return '<section class="lab-shell card" id="negotiationLab"><div class="eyebrow">Адаптивный сценарный диалог • '+(dialogue.turns.length>=12?"диалог завершён":"ход "+(dialogue.turns.filter(x=>x.from==="user").length+1)+" из 6")+'</div><h3>'+esc(scenario.title)+'</h3><div class="dialogue-partner"><b>Собеседник: '+esc(scenario.roles[otherRole][0])+'</b><p>Его мотивы и ограничения не раскрываются заранее. Выясняйте их в разговоре — не считайте свои догадки фактами.</p></div><div class="dialogue-log" aria-live="polite">'+(messages||'<div class="dialogue-message from-partner"><span class="dialogue-speaker">Собеседник</span><p>'+esc(opening)+'</p></div>')+'</div>'+(dialogue.lastFeedback?'<div class="lab-feedback"><b>Наблюдение по вашей реплике</b><p>'+esc(dialogue.lastFeedback)+'</p></div>':'')+(dialogue.ended?'<div class="lab-feedback"><b>Диалог завершён</b><p>Это учебная ветка, а не прогноз поведения реального человека. Перечитайте разговор и отметьте, какие интересы удалось выяснить, а что осталось гипотезой.</p><div class="actions"><button class="btn" data-action="lab-dialog-save">Сохранить разбор в мои записи</button><button class="btn secondary" data-action="lab-dialog-reset">Начать заново</button><button class="btn ghost" data-action="lab-reset">Вернуться к выбору сценария</button></div><p id="labDialogSaveFeedback" class="small" aria-live="polite"></p></div>':'<div class="field dialogue-input"><label for="labDialogueReply">Ваша реплика</label><textarea id="labDialogueReply" rows="3" maxlength="700" placeholder="Ответьте собеседнику своими словами..." aria-label="Ваша реплика в переговорном диалоге"></textarea><div class="small">Пишите естественно. Можно уточнять, признавать интерес, обозначать границы или предлагать варианты.</div></div><div class="actions"><button class="btn" data-action="lab-dialog-send">Ответить</button><button class="btn secondary" data-action="lab-dialog-end">Завершить диалог</button></div>')+'<p class="small">Режим работает офлайн: ответы формируются локальным набором сценарных правил. Это не генеративный ИИ; формулировки и ветки ограничены подготовленным сценарием.</p></section>';
 }
@@ -1019,7 +1020,7 @@ function buildDialogueReply(reply,session){
   "Я не хочу принимать решение под давлением. Давайте запишем, что для каждого обязательно, а к выбору вернёмся после сравнения."
  ];
  const lines=session.scenario==="work"?work:life;
- const turn=d.turns.filter(x=>x.from==="user").length;
+ const turn=Math.max(0,d.turns.filter(x=>x.from==="user").length-1);
  let response;
  if(asks&&empathy)response=lines[Math.min(turn,lines.length-1)];
  else if(asks)response=turn<2?(session.scenario==="work"?"Срок для нас важен, но не любой ценой. Какие результаты вы считаете обязательными, а где допускаете изменение объёма?":"Мне важно не выйти за рамки расходов. Какой общий бюджет и длительность поездки вы предлагаете рассмотреть?"):lines[Math.min(turn,lines.length-1)];
@@ -1264,7 +1265,7 @@ document.addEventListener("click",e=>{
   const scenario=document.querySelector("[data-lab-scenario].selected")?.dataset.labScenario;
   const role=Number(document.getElementById("labRole")?.value||0),mode=document.getElementById("labMode")?.value||"self";
   if(!scenario){const msg=document.getElementById("labSetupFeedback");if(msg)msg.textContent="Сначала выберите один из двух сценариев.";return;}
-  state.negotiationLab={scenario,role,mode,round:0,score:0,history:[],...(mode==="dialogue"?{dialogue:{turns:[],rapport:0,openness:0,ended:false,lastFeedback:""}}:{})};saveState();refreshNegotiationLab();return;
+  state.negotiationLab={scenario,role,mode,round:0,score:0,history:[],...(mode==="dialogue"?{dialogue:{turns:[{from:"partner",text:dialogueOpening(scenario)}],rapport:0,openness:0,ended:false,lastFeedback:""}}:{})};saveState();refreshNegotiationLab();return;
  }
  if(action.dataset.labScenario){
   document.querySelectorAll("[data-lab-scenario]").forEach(x=>x.classList.toggle("selected",x===action));
@@ -1302,7 +1303,7 @@ document.addEventListener("click",e=>{
   saveState();refreshNegotiationLab();return;
  }
  if(a==="lab-dialog-end"){if(state.negotiationLab?.dialogue){state.negotiationLab.dialogue.ended=true;saveState();refreshNegotiationLab();}return;}
- if(a==="lab-dialog-reset"){if(state.negotiationLab){state.negotiationLab.dialogue={turns:[],rapport:0,openness:0,ended:false,lastFeedback:""};saveState();refreshNegotiationLab();}return;}
+ if(a==="lab-dialog-reset"){if(state.negotiationLab){state.negotiationLab.dialogue={turns:[{from:"partner",text:dialogueOpening(state.negotiationLab.scenario)}],rapport:0,openness:0,ended:false,lastFeedback:""};saveState();refreshNegotiationLab();}return;}
  if(a==="lab-dialog-save"){
   const session=state.negotiationLab,d=session?.dialogue;if(!session||!d)return;
   const scenario=negotiationLabScenarios[session.scenario],otherRole=(session.role+1)%scenario.roles.length;
