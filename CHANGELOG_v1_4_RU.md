@@ -149,7 +149,7 @@
 - Создан preview deployment из ветки `modernization-safe-2026-11`; production-приложение курса не менялось.
 - Для preview/development настроены `OPENAI_MODEL=gpt-6.2-sol` и allowlist origin GitHub Pages / localhost. Реальный `OPENAI_API_KEY` не добавлен.
 - Vercel Deployment Protection / SSO оставлен включённым. Поэтому публичный вызов preview API из браузера пока не открыт; отключать защиту до собственной аутентификации и квот небезопасно.
-- На последнем подтверждённом Vercel build до этапа 8 прошли 19/19 тестов и проверка синтаксиса PWA. После добавления debrief набрано 22 тест-кейса; требуется повторный build для подтверждения.
+- Последний Vercel preview build для коммита `625c1aed` завершился `READY`: проверка синтаксиса PWA прошла, backend test suite — 22/22 (0 ошибок).
 - Реальные запросы к OpenAI не выполнялись, потому что API key не задан. Клиентский UI и endpoint пока находятся только в рабочей ветке/preview.
 
 ### Следующие обязательные шаги перед реальным использованием
