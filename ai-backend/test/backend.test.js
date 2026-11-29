@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getScenario, listScenarioIds } from "../lib/scenarios.js";
 import { validateRespondPayload, LIMITS } from "../lib/validation.js";
-import { isProviderConfigured, AIProviderNotConfiguredError, AIProviderRequestError, createNegotiationReply } from "../lib/provider.js";
+import { isProviderConfigured, AIProviderNotConfiguredError, AIProviderRequestError, createNegotiationReply, createNegotiationDebrief } from "../lib/provider.js";
 import respondHandler from "../api/negotiation/respond.js";
 import healthHandler from "../api/health.js";
+import debriefHandler from "../api/negotiation/debrief.js";
 
 const validPayload = {
   scenarioId: "work_project_deadline_v1",
@@ -218,4 +219,77 @@ test("OpenAI adapter rejects incomplete or empty model output", async () => {
     }),
     AIProviderRequestError
   );
+});
+
+test("debrief endpoint requires a complete dialogue and returns no private scenario data", async () => {
+  const req = {
+    method: "POST",
+    headers: { origin: "", "content-type": "application/json" },
+    body: {
+      scenarioId: "work_project_deadline_v1",
+      sessionId: "session-123456",
+      messages: [
+        { role: "user", content: "Что для вас важно к этой дате?" },
+        { role: "assistant", content: "Мне важно сохранить обязательные проверки качества." }
+      ]
+    }
+  };
+  const res = mockResponse();
+  await debriefHandler(req, res);
+  assert.equal(res.statusCode, 503);
+  assert.equal(res.body.error.code, "AI_NOT_CONFIGURED");
+  assert.equal(JSON.stringify(res.body).includes("privateGoals"), false);
+});
+
+test("debrief endpoint rejects transcripts without both sides", async () => {
+  const req = {
+    method: "POST",
+    headers: { origin: "", "content-type": "application/json" },
+    body: {
+      scenarioId: "work_project_deadline_v1",
+      sessionId: "session-123456",
+      messages: [{ role: "user", content: "Здравствуйте" }]
+    }
+  };
+  const res = mockResponse();
+  await debriefHandler(req, res);
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.error.code, "INVALID_REQUEST");
+});
+
+test("OpenAI debrief adapter returns structured coaching observations", async () => {
+  let captured;
+  const expected = {
+    summary: "Вы начали с уточнения интересов.",
+    strengths: ["Задали открытый вопрос."],
+    growthAreas: ["Уточните критерии результата."],
+    observations: [
+      { criterion: "interest_discovery", rating: 4, evidence: "Вы спросили о главном ограничении.", suggestion: "Уточните, почему оно важно." },
+      { criterion: "listening", rating: 3, evidence: "Вы отразили часть позиции.", suggestion: "Кратко резюмируйте ответ." },
+      { criterion: "clarity_and_boundaries", rating: 3, evidence: "Вы обозначили срок.", suggestion: "Сформулируйте обязательные условия." },
+      { criterion: "options_and_criteria", rating: 2, evidence: "Варианты не сравнивались.", suggestion: "Предложите два решения и критерии." },
+      { criterion: "agreement_and_next_step", rating: 2, evidence: "Следующий шаг не зафиксирован.", suggestion: "Назначьте ответственного и дату проверки." }
+    ],
+    missedQuestions: ["Какие проверки нельзя переносить?"],
+    nextPractice: "Потренируйтесь согласовывать критерии до выбора решения."
+  };
+  const result = await createNegotiationDebrief({
+    scenario: getScenario("work_project_deadline_v1"),
+    messages: [
+      { role: "user", content: "Что для вас важно?" },
+      { role: "assistant", content: "Нам важно качество." }
+    ]
+  }, {
+    env: { OPENAI_API_KEY: "test-secret" },
+    fetchImpl: async (url, options) => {
+      captured = { url, body: JSON.parse(options.body) };
+      return { ok: true, status: 200, json: async () => ({ output_text: JSON.stringify(expected) }) };
+    }
+  });
+  assert.equal(captured.url, "https://api.openai.com/v1/responses");
+  assert.equal(captured.body.store, false);
+  assert.equal(captured.body.reasoning.effort, "medium");
+  assert.match(captured.body.instructions, /ЦЕЛИ И ОГРАНИЧЕНИЯ СОБЕСЕДНИКА/);
+  assert.equal(result.observations.length, 5);
+  assert.equal(result.nextPractice, expected.nextPractice);
 });
