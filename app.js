@@ -994,9 +994,28 @@ function renderNegotiationLab(){
  if(round>=3)return `<section class="lab-shell card" id="negotiationLab"><div class="eyebrow">Симуляция завершена</div><h3>${scenario.title}</h3><p>Качество выбранных решений: <b>${session.score} из 6</b>. Это оценка конкретных ответов в учебном сценарии, а не оценка личности или переговорных способностей.</p><h4>Разбор процесса</h4><p>Оцените каждый пункт от 1 до 5. Если тренируетесь в группе, наблюдатель может выставить оценки и привести конкретный пример поведения.</p>
  <div class="lab-ratings">${[["clarity","Ясность цели и предмета"],["listening","Выяснение интересов и ограничений"],["respect","Уважение и отсутствие ярлыков"],["options","Поиск и сравнение вариантов"],["commitment","Конкретность следующего шага"]].map(([id,label])=>`<label>${label}<select data-lab-rating="${id}"><option value="3">3 — средне</option><option value="1">1 — пока не проявилось</option><option value="2">2 — слабо</option><option value="4">4 — хорошо</option><option value="5">5 — уверенно</option></select></label>`).join("")}</div>
  <div class="field"><label for="labReflection">Что сработало? Что осталось неясным? Что попробуете иначе?</label><textarea id="labReflection" placeholder="Запишите конкретные наблюдения, а не оценки личности..."></textarea></div><div class="actions"><button class="btn" data-action="lab-save-review">Сохранить разбор</button><button class="btn secondary" data-action="lab-reset">Пройти ещё раз</button></div><div id="labReviewFeedback" class="lab-feedback" aria-live="polite"></div></section>`;
- const step=scenario.rounds[round];
- return `<section class="lab-shell card" id="negotiationLab"><div class="eyebrow">Раунд ${round+1} из 3 • ${session.mode==="self"?"Самостоятельно":session.mode==="pair"?"Работа в паре":"Работа в группе"}</div><h3>${scenario.title}</h3><p>${scenario.context}</p><div class="lab-role"><b>Ваша закрытая карточка: ${role[0]}</b><p>${role[1]}</p></div><h4>${step.q}</h4><div class="lab-choices">${step.a.map((a,i)=>`<button class="lab-choice" data-action="lab-choice" data-lab-choice="${i}">${a[0]}</button>`).join("")}</div><div id="labRoundFeedback" class="lab-feedback" aria-live="polite"></div><div class="small">Выбранные ответы оцениваются по качеству процесса: ясность, уважение, проверка интересов и реалистичность. Единственно правильной фразы для любых переговоров не существует.</div></section>`;
+ const step=scenario.rounds[round],pending=session.pendingAttempt;
+ return `<section class="lab-shell card" id="negotiationLab"><div class="eyebrow">Раунд ${round+1} из 3 • ${session.mode==="self"?"Самостоятельно":session.mode==="pair"?"Работа в паре":"Работа в группе"}</div><h3>${scenario.title}</h3><p>${scenario.context}</p><div class="lab-role"><b>Ваша закрытая карточка: ${role[0]}</b><p>${role[1]}</p></div><h4>${step.q}</h4><div class="lab-choices">${step.a.map((a,i)=>`<button class="lab-choice" data-action="lab-choice" data-lab-choice="${i}" ${pending?"disabled":""}>${a[0]}</button>`).join("")}</div><div class="lab-divider">Или сформулируйте собственную реплику</div><div class="field"><label for="labFreeReply">Что вы скажете собеседнику?</label><textarea id="labFreeReply" rows="3" placeholder="Напишите свою фразу. Можно задать вопрос, обозначить интерес или предложить критерий..." ${pending?"disabled":""}>${esc(pending?.reply||"")}</textarea></div>${addSubmit}${pending?`<div class="lab-feedback" aria-live="polite"><b>${pending.kind==="free"?"Разбор вашей реплики":"Разбор выбранного ответа"}</b><p>${esc(pending.feedback)}</p><b>Ответ собеседника в учебном сценарии</b><p>${esc(pending.reaction)}</p><p class="small">Это заранее подготовленная модель реакции для тренировки, не генерация ответа реального человека.</p><div class="actions"><button class="btn" data-action="lab-next">Перейти к следующему раунду</button><button class="btn secondary" data-action="lab-retry">Попробовать другую формулировку</button></div></div>`:""}<div class="small">Оценка реплики — ориентир для обучения, а не объективная оценка вашей личности. В реальных переговорах учитывайте контекст и реакцию человека.</div></section>`;
 }
+
+function analyzeLabReply(text,scenarioKey,round){
+ const value=String(text||"").trim();
+ const asks=/\\b(что|как|каким|какие|почему|можем|давайте уточним|расскажите|подскажите)\\b/i.test(value);
+ const empathic=/\\b(понимаю|слышу|вижу|похоже|важно|беспокоит|переживаете)\\b/i.test(value);
+ const concrete=/\\b(срок|бюджет|стоим|критер|качеств|этап|дата|расход|дорог|резерв|вариант|ресурс|объём|объем)\\w*/i.test(value);
+ const blaming=/\\b(всегда|никогда|виноват|должен|обязан|сам виноват|это бред)\\b/i.test(value);
+ let score=blaming?0:(asks&& (empathic||concrete)?2:(asks||empathic||concrete?1:0));
+ let feedback=blaming?"Фраза содержит обвинение или обобщение. Это может вызвать защитную реакцию. Попробуйте описать конкретную трудность и задать вопрос.":score===2?"Вы совместили прояснение ситуации с признанием интереса или конкретным критерием. Это помогает двигаться к предметному разговору.":score===1?"В реплике есть полезный элемент, но попробуйте добавить второй: открытый вопрос, признание интереса или проверяемое условие.":"Пока не видно вопроса, признания интереса или конкретного критерия. Уточните, что именно важно сторонам и что нужно проверить.";
+ let reaction;
+ if(blaming)reaction="Собеседник напрягается: «Я не согласен с таким тоном. Давайте без обвинений».";
+ else if(asks&&empathic)reaction=scenarioKey==="work"?"Собеседник поясняет: «Нам важно показать результат к дате, но критические проверки пропускать нельзя. Давайте посмотрим, что войдёт в первый этап».":"Собеседник поясняет: «Мне важно отдохнуть, но я действительно переживаю из-за расходов и дороги. Давайте сравним варианты».";
+ else if(asks)reaction=scenarioKey==="work"?"Собеседник отвечает: «Можно обсудить сокращённый первый этап, если заранее определить обязательные функции».":"Собеседник отвечает: «Можно выбрать место ближе или сократить поездку, если заранее согласовать общий бюджет».";
+ else if(empathic)reaction="Собеседник замечает, что его услышали, и готов подробнее объяснить свои опасения.";
+ else if(concrete)reaction="Собеседник просит уточнить, какие именно критерии будут обязательными для всех участников.";
+ else reaction="Собеседник пока не понимает, к чему вы предлагаете перейти: «Можете сформулировать, что именно предлагаете обсудить?»";
+ return {score,feedback,reaction,reply:value};
+}
+
 function refreshNegotiationLab(){const el=document.getElementById("negotiationLab");if(el)el.outerHTML=renderNegotiationLab();}
 
 function lessonView(){
@@ -1206,16 +1225,27 @@ document.addEventListener("click",e=>{
   return;
  }
  if(action.hasAttribute("data-lab-choice")){
-  const session=state.negotiationLab;if(!session)return;
+  const session=state.negotiationLab;if(!session||session.pendingAttempt)return;
   const scenario=negotiationLabScenarios[session.scenario],step=scenario.rounds[session.round],choice=step.a[Number(action.dataset.labChoice)];
   if(!choice)return;
-  session.score+=choice[1];session.history.push({question:step.q,answer:choice[0],score:choice[1],feedback:choice[2]});
-  const feedback=document.getElementById("labRoundFeedback");
-  if(feedback){feedback.innerHTML="<b>"+(choice[1]===2?"Сильный ход":"Есть риск")+"</b><p>"+esc(choice[2])+"</p><button class='btn' type='button' data-action='lab-next'>Перейти к следующему раунду</button>";}
-  document.querySelectorAll("[data-lab-choice]").forEach(x=>x.disabled=true);
-  saveState();return;
+  session.score+=choice[1];session.pendingAttempt={kind:"choice",reply:choice[0],score:choice[1],feedback:choice[2],reaction:choice[1]===2?"Собеседник видит, что вы уточняете условия и предлагаете предметное продолжение разговора.":"Собеседник может не почувствовать, что его интересы или ограничения учтены."};
+  session.history.push({question:step.q,answer:choice[0],score:choice[1],feedback:choice[2],reaction:session.pendingAttempt.reaction});
+  saveState();refreshNegotiationLab();return;
  }
- if(a==="lab-next"){if(state.negotiationLab){state.negotiationLab.round++;saveState();refreshNegotiationLab();}return;}
+ if(a==="lab-free-submit"){
+  const session=state.negotiationLab;if(!session||session.pendingAttempt)return;
+  const reply=document.getElementById("labFreeReply")?.value.trim()||"";
+  if(reply.length<3){toast("Напишите реплику чуть подробнее, чтобы её можно было разобрать.");return;}
+  const result=analyzeLabReply(reply,session.scenario,session.round);
+  session.score+=result.score;session.pendingAttempt={kind:"free",...result};
+  session.history.push({question:negotiationLabScenarios[session.scenario].rounds[session.round].q,answer:result.reply,score:result.score,feedback:result.feedback,reaction:result.reaction});
+  saveState();refreshNegotiationLab();return;
+ }
+ if(a==="lab-next"){if(state.negotiationLab){state.negotiationLab.round++;delete state.negotiationLab.pendingAttempt;saveState();refreshNegotiationLab();}return;}
+ if(a==="lab-retry"){
+  const session=state.negotiationLab;if(!session?.pendingAttempt)return;
+  session.score=Math.max(0,session.score-session.pendingAttempt.score);session.history.pop();delete session.pendingAttempt;saveState();refreshNegotiationLab();return;
+ }
  if(a==="lab-reset"){delete state.negotiationLab;saveState();refreshNegotiationLab();return;}
  if(a==="lab-save-review"){
   const session=state.negotiationLab;if(!session)return;
