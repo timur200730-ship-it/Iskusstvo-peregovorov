@@ -971,6 +971,16 @@ function slidesView(){
 }
 function toolsView(){
  return `<div class="eyebrow">Личный инструментарий</div><h2>Инструменты переговорщика</h2><p class="lead">Заполняйте поля — результат можно сохранить в заметки или скопировать для подготовки к разговору.</p><div class="tool-grid">
+ <section class="card"><div class="eyebrow">Главный инструмент курса</div><h3>План переговоров: 8 шагов</h3><p>Соберите целостный план разговора — от проверки контекста и подготовки до фиксации договорённостей.</p>
+ <div class="field"><label>1. Контекст и безопасность</label><textarea id="plan8Context" placeholder="Кто участвует? Есть ли добровольность, полномочия, риски и условия для разговора?"></textarea></div>
+ <div class="field"><label>2. Моя цель и обязательные условия</label><textarea id="plan8Goal" placeholder="Какого результата хочу? Что обязательно, а где возможна гибкость?"></textarea></div>
+ <div class="field"><label>3. Подготовка: факты, интересы и риски</label><textarea id="plan8Prep" placeholder="Что известно? Что нужно проверить? Что может быть важно каждой стороне?"></textarea></div>
+ <div class="field"><label>4. Альтернатива при отсутствии соглашения</label><textarea id="plan8Batna" placeholder="Что я реально могу сделать, если договориться не получится? Какие последствия и риски?"></textarea></div>
+ <div class="field"><label>5. Контакт и рамка разговора</label><textarea id="plan8Frame" placeholder="Как обозначу тему, цель, формат и время разговора?"></textarea></div>
+ <div class="field"><label>6. Вопросы для выяснения интересов</label><textarea id="plan8Questions" placeholder="Что важно другой стороне? Какие ограничения и критерии нужно уточнить?"></textarea></div>
+ <div class="field"><label>7. Варианты и критерии выбора</label><textarea id="plan8Options" placeholder="Какие варианты можно рассмотреть? По каким проверяемым критериям сравнить?"></textarea></div>
+ <div class="field"><label>8. Решение, фиксация и проверка</label><textarea id="plan8Agreement" placeholder="Кто, что и когда делает? Как подтвердим договорённость и проверим исполнение? Что будет, если соглашения нет?"></textarea></div>
+ <button class="btn" data-action="build-plan8">Собрать план переговоров</button><div id="plan8Out" class="output" hidden></div></section>
  <section class="card"><h3>Карта интересов</h3><div class="field"><label>Моя позиция</label><textarea id="myPos" placeholder="Чего я хочу?"></textarea></div><div class="field"><label>Мой интерес</label><textarea id="myInt" placeholder="Почему это важно?"></textarea></div><div class="field"><label>Позиция другой стороны</label><textarea id="theirPos" placeholder="Что говорит собеседник?"></textarea></div><div class="field"><label>Возможный интерес другой стороны</label><textarea id="theirInt" placeholder="Что может быть для него важно?"></textarea></div><div class="field"><label>Общий интерес / цель</label><textarea id="sharedInt" placeholder="Что может объединить стороны?"></textarea></div><button class="btn" data-action="build-map">Собрать карту</button><div id="mapOut" class="output" hidden></div></section>
  <section class="card"><h3>Подготовка к переговорам</h3><div class="field"><label>Моя цель</label><input id="prepGoal" placeholder="Какого результата хочу?"></div><div class="field"><label>Факты и критерии</label><textarea id="prepFacts" placeholder="На какие данные опираюсь?"></textarea></div><div class="field"><label>Границы и гибкость</label><textarea id="prepLimits" placeholder="Что обязательно, чем могу быть гибким?"></textarea></div><div class="field"><label>Варианты решения</label><textarea id="prepOptions" placeholder="Какие варианты предложу?"></textarea></div><button class="btn" data-action="build-prep">Собрать план</button><div id="prepOut" class="output" hidden></div></section>
  <section class="card"><h3>Конструктор BATNA</h3><div class="field"><label>Если соглашение не состоится, я могу…</label><textarea id="batnaList" placeholder="Перечислите доступные альтернативы"></textarea></div><div class="field"><label>Какая альтернатива наиболее реалистична?</label><textarea id="batnaBest" placeholder="Выберите лучшую и объясните почему"></textarea></div><div class="field"><label>Что важно проверить?</label><textarea id="batnaCheck" placeholder="Сроки, затраты, риски, последствия"></textarea></div><button class="btn" data-action="build-batna">Собрать BATNA</button><div id="batnaOut" class="output" hidden></div></section>
@@ -1091,6 +1101,16 @@ document.addEventListener("click",e=>{
  if(a==="copy-output")copyToolOutput(action.dataset.outputId);
  if(a==="save-output")saveToolOutput(action.dataset.outputId);
  if(a==="reset-progress"){if(confirm("Сбросить отметки о пройденных уроках? Заметки останутся.")){state.done=[];if(saveState()){render();toast("Прогресс сброшен")}}}
+ if(a==="build-plan8"){showOut("plan8Out",[
+  ["1. Контекст и безопасность",val("plan8Context")],
+  ["2. Цель и обязательные условия",val("plan8Goal")],
+  ["3. Факты, интересы и риски",val("plan8Prep")],
+  ["4. Альтернатива при отсутствии соглашения",val("plan8Batna")],
+  ["5. Контакт и рамка",val("plan8Frame")],
+  ["6. Вопросы для выяснения интересов",val("plan8Questions")],
+  ["7. Варианты и критерии",val("plan8Options")],
+  ["8. Решение и проверка исполнения",val("plan8Agreement")]
+ ])}
  if(a==="build-map"){const v=[["Моя позиция",val("myPos")],["Мой интерес",val("myInt")],["Позиция другой стороны",val("theirPos")],["Возможный интерес другой стороны",val("theirInt")],["Общая цель",val("sharedInt")]];showOut("mapOut",v)}
  if(a==="build-prep"){showOut("prepOut",[["Цель",val("prepGoal")],["Факты и критерии",val("prepFacts")],["Границы и гибкость",val("prepLimits")],["Варианты",val("prepOptions")]])}
  if(a==="build-batna"){showOut("batnaOut",[["Альтернативы",val("batnaList")],["Лучшая альтернатива",val("batnaBest")],["Что проверить",val("batnaCheck")]])}
