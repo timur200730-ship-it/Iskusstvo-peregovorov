@@ -358,10 +358,21 @@ body.viewer-open{overflow:hidden}
 .life-safety p{font-size:13px;line-height:1.65;color:var(--text)}
 @media(max-width:700px){.life-hero{padding:20px}.life-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.life-situation-grid,.life-checks{grid-template-columns:1fr}.life-detail{padding-left:18px}}
 
-/* Gallery for the independent life-negotiation supplement */
-.life-slide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.life-slide-thumb{display:block;min-width:0;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);text-decoration:none;transition:border-color .18s,transform .18s}
-.life-slide-thumb:hover{border-color:var(--gold);transform:translateY(-2px)}
-.life-slide-thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:var(--panel2)}
-.life-slide-thumb span{display:block;padding:8px 3px 2px;font-size:12px;font-weight:700;color:var(--muted)}
-@media(max-width:700px){.life-slide-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.life-slide-thumb{padding:6px}.life-slide-thumb span{font-size:11px}}
+
+/* Compact presentation viewer inside the life supplement */
+.life-gallery-details{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}
+.life-gallery-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;cursor:pointer;list-style:none}
+.life-gallery-details>summary::-webkit-details-marker{display:none}
+.life-gallery-details>summary b,.life-gallery-details>summary small{display:block}
+.life-gallery-details>summary b{font-size:15px}
+.life-gallery-details>summary small{margin-top:4px;color:var(--muted);font-size:12px}
+.life-gallery-toggle{color:var(--gold);font-size:22px}
+.life-gallery-details[open] .life-gallery-toggle{transform:rotate(45deg)}
+.life-gallery-content{padding:0 14px 16px}
+.life-gallery-counter{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 10px}
+.life-gallery-preview{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2)}
+.life-gallery-preview img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.life-gallery-controls{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.life-gallery-controls .btn{flex:1;min-height:44px}
+.life-gallery-controls .btn:disabled{opacity:.35;cursor:default}
+@media(max-width:700px){.life-gallery-content{padding:0 10px 12px}.life-gallery-details>summary{padding:15px}}
