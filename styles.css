@@ -394,3 +394,28 @@ body.viewer-open{overflow:hidden}
 .life-reflection label{display:grid;gap:7px;font-size:13px;font-weight:700}
 .life-reflection textarea{width:100%;min-height:68px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;line-height:1.5;resize:vertical}
 .life-reflection .btn{justify-self:start;min-height:44px}
+
+
+/* v1.4 — mobile lesson navigation wraps instead of scrolling sideways */
+@media(max-width:760px){
+ .lesson-screen .lesson-nav{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+  gap:7px;width:100%;max-width:100%;overflow:visible;padding:4px 0 2px;scroll-snap-type:none;
+ }
+ .lesson-screen .lesson-nav button{
+  display:flex;align-items:center;min-width:0;width:100%;max-width:none;min-height:44px;
+  padding:10px 11px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;
+  border:1px solid var(--line);background:var(--panel2);
+ }
+ .lesson-screen .lesson-nav button.active{
+  color:#18243a;border-color:var(--gold);
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  box-shadow:0 0 0 2px rgba(244,178,62,.16);
+ }
+ .lesson-pagination{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+ .lesson-pagination .btn{width:100%;min-height:46px;white-space:normal;line-height:1.35}
+}
+@media(min-width:761px){
+ .lesson-pagination{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+ .lesson-pagination .btn{min-height:44px}
+}
