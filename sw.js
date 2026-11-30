@@ -1,10 +1,11 @@
-const CACHE="cp-negotiation-v19";
+const CACHE="cp-negotiation-v20";
 const BASE=self.registration.scope;
 const INDEX=new URL("index.html",BASE).href;
 const ROOT=BASE;
 const REQUIRED=[ROOT,INDEX,new URL("styles.css",BASE).href,new URL("app.js",BASE).href,new URL("life-guide.js",BASE).href,new URL("manifest.webmanifest",BASE).href,new URL("sw.js",BASE).href];
 const OPTIONAL=[new URL("assets/rabochaya-tetrad.pdf",BASE).href,new URL("assets/icon-180.png",BASE).href,new URL("assets/icon.svg",BASE).href,new URL("assets/icon-192.png",BASE).href,new URL("assets/icon-512.png",BASE).href];
 for(let n=1;n<=32;n++)OPTIONAL.push(new URL(`assets/slide-${String(n).padStart(2,"0")}.jpg`,BASE).href);
+for(let n=1;n<=19;n++)OPTIONAL.push(new URL(`life-slides/slide-${String(n).padStart(2,"0")}.jpg`,BASE).href);
 
 function cleanResponse(response){
  if(!response || !response.redirected)return response;
