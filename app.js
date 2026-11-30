@@ -1106,7 +1106,7 @@ function aboutView(){
 
 function bindDynamic(){}
 function openModule(id){window.__moduleId=id;currentView="module";render();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view==="learn"));}
-function openLesson(key){currentLesson=key;currentView="lesson";render();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view==="learn"));}
+function openLesson(key){currentLesson=key;currentView="lesson";render();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view==="learn"));window.scrollTo({top:0,behavior:"instant"});}
 async function exportJSON(filename,data){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  try{
