@@ -303,3 +303,15 @@ body.viewer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Interactive lesson mini-checks */
+.lesson-check .quiz-options{display:grid;gap:9px;margin:14px 0}
+.lesson-check .quiz-option{display:flex;align-items:flex-start;gap:9px;width:100%;padding:11px 13px;text-align:left;color:inherit;font:inherit;line-height:1.5;background:rgba(120,145,170,.08);border:1px solid var(--line);border-radius:11px;cursor:pointer}
+.lesson-check .quiz-option:disabled{cursor:default;opacity:1}
+.lesson-check .quiz-letter{flex:0 0 auto;font-weight:750;color:var(--gold)}
+.lesson-check .quiz-option.is-correct{border-color:#35b879;background:rgba(53,184,121,.13)}
+.lesson-check .quiz-option.is-wrong{border-color:#df6a6a;background:rgba(223,106,106,.12)}
+.lesson-check .quiz-feedback{margin:10px 0 4px;font-weight:700}
+.lesson-check .quiz-feedback.is-correct{color:#35b879}
+.lesson-check .quiz-explanation{margin-top:8px}
