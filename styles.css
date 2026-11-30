@@ -376,3 +376,21 @@ body.viewer-open{overflow:hidden}
 .life-gallery-controls .btn{flex:1;min-height:44px}
 .life-gallery-controls .btn:disabled{opacity:.35;cursor:default}
 @media(max-width:700px){.life-gallery-content{padding:0 10px 12px}.life-gallery-details>summary{padding:15px}}
+
+/* Practical exercises for the life supplement */
+.life-cases{display:grid;gap:14px}
+.life-case{padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.life-case h3{margin:8px 0;font-size:18px}
+.life-case>p{font-size:13px;line-height:1.65;color:var(--muted)}
+.life-case h4{margin:14px 0 10px;font-size:14px}
+.life-case-options{display:grid;gap:8px}
+.life-case-option{padding:12px 13px;text-align:left;color:var(--text);font:inherit;font-size:13px;line-height:1.5;background:var(--panel2);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.life-case-option:hover{border-color:var(--gold)}
+.life-case-option:disabled{opacity:1;cursor:default}
+.life-case-option.is-selected{border-color:var(--gold);background:rgba(244,178,62,.10)}
+.life-case-feedback{margin-top:12px;padding:13px 14px;border-left:3px solid var(--gold);border-radius:0 11px 11px 0;background:rgba(244,178,62,.08);font-size:13px;line-height:1.6}
+.life-case-feedback p{margin:6px 0 0;color:var(--muted)}
+.life-reflection{display:grid;gap:13px;padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.life-reflection label{display:grid;gap:7px;font-size:13px;font-weight:700}
+.life-reflection textarea{width:100%;min-height:68px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;line-height:1.5;resize:vertical}
+.life-reflection .btn{justify-self:start;min-height:44px}
