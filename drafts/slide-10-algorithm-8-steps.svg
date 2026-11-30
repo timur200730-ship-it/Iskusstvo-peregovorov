@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Алгоритм переговоров: 8 шагов</title>
+<desc id="desc">Учебная схема из восьми этапов переговоров: от определения контекста и безопасности до фиксации и проверки исполнения.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07172D"/><stop offset="1" stop-color="#142D4D"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F7C34B"/><stop offset="1" stop-color="#F39B18"/></linearGradient>
+  <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#020A15" flood-opacity=".28"/></filter>
+  <style>
+    .head{font-family:Arial,Helvetica,sans-serif;font-weight:700;fill:#fff}
+    .sub{font-family:Arial,Helvetica,sans-serif;fill:#F7C34B}
+    .cardTitle{font-family:Arial,Helvetica,sans-serif;font-weight:700;fill:#10213A;font-size:27px}
+    .body{font-family:Arial,Helvetica,sans-serif;fill:#26364B;font-size:21px}
+    .num{font-family:Arial,Helvetica,sans-serif;font-weight:700;fill:#10213A;font-size:28px;text-anchor:middle;dominant-baseline:middle}
+    .foot{font-family:Arial,Helvetica,sans-serif;fill:#EAF0F7;font-size:21px}
+  </style>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect x="0" y="0" width="1600" height="12" fill="url(#gold)"/>
+<text x="64" y="91" class="head" font-size="54">Алгоритм переговоров: <tspan fill="#F7B52E">8 шагов</tspan></text>
+<text x="66" y="137" class="sub" font-size="25" font-weight="700">Гибкая модель: от понимания ситуации до ясных договорённостей</text>
+<g transform="translate(1320 40)">
+  <path d="M8 49 Q55 5 103 49 Q151 8 197 49" fill="none" stroke="#F7B52E" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="52" cy="18" r="12" fill="#F7B52E"/><circle cx="101" cy="5" r="12" fill="#F7B52E"/><circle cx="151" cy="18" r="12" fill="#F7B52E"/>
+  <text x="103" y="83" text-anchor="middle" class="head" font-size="20">ЦЕНТР ПРИТЯЖЕНИЯ</text>
+</g>
+<rect x="64" y="166" width="1472" height="3" rx="2" fill="url(#gold)"/>
+<g filter="url(#shadow)">
+  <rect x="64" y="202" width="352" height="244" rx="24" fill="#F4F7FB"/>
+  <rect x="440" y="202" width="352" height="244" rx="24" fill="#F4F7FB"/>
+  <rect x="816" y="202" width="352" height="244" rx="24" fill="#F4F7FB"/>
+  <rect x="1192" y="202" width="344" height="244" rx="24" fill="#F4F7FB"/>
+  <rect x="64" y="470" width="352" height="244" rx="24" fill="#F4F7FB"/>
+  <rect x="440" y="470" width="352" height="244" rx="24" fill="#F4F7FB"/>
+  <rect x="816" y="470" width="352" height="244" rx="24" fill="#F4F7FB"/>
+  <rect x="1192" y="470" width="344" height="244" rx="24" fill="#F4F7FB"/>
+</g>
+<g>
+  <circle cx="111" cy="253" r="29" fill="url(#gold)"/><text x="111" y="254" class="num">1</text>
+  <text x="154" y="260" class="cardTitle">Контекст и безопасность</text>
+  <text x="94" y="319" class="body"><tspan x="94" dy="0">Определите предмет разговора,</tspan><tspan x="94" dy="31">участников и условия. Оцените,</tspan><tspan x="94" dy="31">безопасно ли продолжать диалог.</tspan></text>
+
+  <circle cx="487" cy="253" r="29" fill="url(#gold)"/><text x="487" y="254" class="num">2</text>
+  <text x="530" y="260" class="cardTitle">Подготовка</text>
+  <text x="470" y="319" class="body"><tspan x="470" dy="0">Сформулируйте цель, соберите</tspan><tspan x="470" dy="31">факты, определите интересы,</tspan><tspan x="470" dy="31">границы и желаемый результат.</tspan></text>
+
+  <circle cx="863" cy="253" r="29" fill="url(#gold)"/><text x="863" y="254" class="num">3</text>
+  <text x="906" y="260" class="cardTitle">Альтернативы</text>
+  <text x="846" y="319" class="body"><tspan x="846" dy="0">Оцените BATNA — лучшую</tspan><tspan x="846" dy="31">реалистичную альтернативу,</tspan><tspan x="846" dy="31">если соглашение не состоится.</tspan></text>
+
+  <circle cx="1239" cy="253" r="29" fill="url(#gold)"/><text x="1239" y="254" class="num">4</text>
+  <text x="1282" y="260" class="cardTitle">Контакт</text>
+  <text x="1218" y="319" class="body"><tspan x="1218" dy="0">Согласуйте тему и формат.</tspan><tspan x="1218" dy="31">Создайте условия для уважи-</tspan><tspan x="1218" dy="31">тельного разговора.</tspan></text>
+
+  <circle cx="111" cy="521" r="29" fill="url(#gold)"/><text x="111" y="522" class="num">5</text>
+  <text x="154" y="528" class="cardTitle">Позиции и интересы</text>
+  <text x="94" y="587" class="body"><tspan x="94" dy="0">Уточните, чего хочет каждая</tspan><tspan x="94" dy="31">сторона и почему это важно.</tspan><tspan x="94" dy="31">Проверяйте предположения вопросами.</tspan></text>
+
+  <circle cx="487" cy="521" r="29" fill="url(#gold)"/><text x="487" y="522" class="num">6</text>
+  <text x="530" y="528" class="cardTitle">Варианты и критерии</text>
+  <text x="470" y="587" class="body"><tspan x="470" dy="0">Предложите возможные решения.</tspan><tspan x="470" dy="31">Сравните их по понятным,</tspan><tspan x="470" dy="31">релевантным и проверяемым критериям.</tspan></text>
+
+  <circle cx="863" cy="521" r="29" fill="url(#gold)"/><text x="863" y="522" class="num">7</text>
+  <text x="906" y="528" class="cardTitle">Решение или отказ</text>
+  <text x="846" y="587" class="body"><tspan x="846" dy="0">Оцените варианты и выберите</tspan><tspan x="846" dy="31">приемлемый путь. Отсутствие</tspan><tspan x="846" dy="31">соглашения — тоже возможный итог.</tspan></text>
+
+  <circle cx="1239" cy="521" r="29" fill="url(#gold)"/><text x="1239" y="522" class="num">8</text>
+  <text x="1282" y="528" class="cardTitle">Фиксация и проверка</text>
+  <text x="1218" y="587" class="body"><tspan x="1218" dy="0">Запишите договорённости, сроки,</tspan><tspan x="1218" dy="31">ответственных и способ проверки</tspan><tspan x="1218" dy="31">исполнения.</tspan></text>
+</g>
+<rect x="64" y="748" width="1472" height="83" rx="18" fill="url(#gold)"/>
+<text x="800" y="783" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#17263C">Переговоры не обязаны завершаться соглашением.</text>
+<text x="800" y="813" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#17263C">Безопасность, ясные границы и осознанное решение важнее любой уступки.</text>
+<path d="M64 855 H1536" stroke="#F7B52E" stroke-width="3"/>
+<text x="66" y="883" class="foot">Искусство эффективных переговоров</text>
+<text x="1532" y="883" text-anchor="end" class="sub" font-size="22" font-weight="700">10</text>
+</svg>
