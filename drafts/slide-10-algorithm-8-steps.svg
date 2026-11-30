@@ -8,8 +8,8 @@
   <style>
     .head{font-family:Arial,Helvetica,sans-serif;font-weight:700;fill:#fff}
     .sub{font-family:Arial,Helvetica,sans-serif;fill:#F7C34B}
-    .cardTitle{font-family:Arial,Helvetica,sans-serif;font-weight:700;fill:#10213A;font-size:27px}
-    .body{font-family:Arial,Helvetica,sans-serif;fill:#26364B;font-size:21px}
+    .cardTitle{font-family:Arial,Helvetica,sans-serif;font-weight:700;fill:#10213A;font-size:24px}
+    .body{font-family:Arial,Helvetica,sans-serif;fill:#26364B;font-size:19px}
     .num{font-family:Arial,Helvetica,sans-serif;font-weight:700;fill:#10213A;font-size:28px;text-anchor:middle;dominant-baseline:middle}
     .foot{font-family:Arial,Helvetica,sans-serif;fill:#EAF0F7;font-size:21px}
   </style>
@@ -49,11 +49,11 @@
 
   <circle cx="1239" cy="253" r="29" fill="url(#gold)"/><text x="1239" y="254" class="num">4</text>
   <text x="1282" y="260" class="cardTitle">Контакт</text>
-  <text x="1218" y="319" class="body"><tspan x="1218" dy="0">Согласуйте тему и формат.</tspan><tspan x="1218" dy="31">Создайте условия для уважи-</tspan><tspan x="1218" dy="31">тельного разговора.</tspan></text>
+  <text x="1218" y="319" class="body"><tspan x="1218" dy="0">Согласуйте тему и формат.</tspan><tspan x="1218" dy="31">Создайте условия для спокойного</tspan><tspan x="1218" dy="31">и уважительного разговора.</tspan></text>
 
   <circle cx="111" cy="521" r="29" fill="url(#gold)"/><text x="111" y="522" class="num">5</text>
   <text x="154" y="528" class="cardTitle">Позиции и интересы</text>
-  <text x="94" y="587" class="body"><tspan x="94" dy="0">Уточните, чего хочет каждая</tspan><tspan x="94" dy="31">сторона и почему это важно.</tspan><tspan x="94" dy="31">Проверяйте предположения вопросами.</tspan></text>
+  <text x="94" y="587" class="body"><tspan x="94" dy="0">Уточните, чего хочет каждая</tspan><tspan x="94" dy="31">сторона и почему это важно.</tspan><tspan x="94" dy="31">Проверяйте свои гипотезы вопросами.</tspan></text>
 
   <circle cx="487" cy="521" r="29" fill="url(#gold)"/><text x="487" y="522" class="num">6</text>
   <text x="530" y="528" class="cardTitle">Варианты и критерии</text>
@@ -64,7 +64,7 @@
   <text x="846" y="587" class="body"><tspan x="846" dy="0">Оцените варианты и выберите</tspan><tspan x="846" dy="31">приемлемый путь. Отсутствие</tspan><tspan x="846" dy="31">соглашения — тоже возможный итог.</tspan></text>
 
   <circle cx="1239" cy="521" r="29" fill="url(#gold)"/><text x="1239" y="522" class="num">8</text>
-  <text x="1282" y="528" class="cardTitle">Фиксация и проверка</text>
+  <text x="1282" y="528" class="cardTitle">Фиксация итогов</text>
   <text x="1218" y="587" class="body"><tspan x="1218" dy="0">Запишите договорённости, сроки,</tspan><tspan x="1218" dy="31">ответственных и способ проверки</tspan><tspan x="1218" dy="31">исполнения.</tspan></text>
 </g>
 <rect x="64" y="748" width="1472" height="83" rx="18" fill="url(#gold)"/>
