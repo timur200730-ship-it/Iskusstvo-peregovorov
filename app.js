@@ -114,6 +114,7 @@ function render(){
  if(currentView==="learn") app.innerHTML=learnView();
  if(currentView==="module") app.innerHTML=moduleView(window.__moduleId);
  if(currentView==="lesson") app.innerHTML=lessonView();
+ if(currentView==="life") app.innerHTML=window.lifeGuideView();
  if(currentView==="slides") app.innerHTML=slidesView();
  if(currentView==="tools") app.innerHTML=toolsView();
  if(currentView==="notes") app.innerHTML=notesView();
@@ -137,6 +138,7 @@ function homeView(){
   <article class="card"><div class="card-top"><span class="symbol">◇</span><span class="pill">Практика</span></div><h3>Инструменты</h3><p>Карты интересов, BATNA, Win-Win и конструкторы диалогов.</p></article>
   <article class="card"><div class="card-top"><span class="symbol">✎</span><span class="pill">Личное</span></div><h3>Мои записи</h3><p>Заметки и выводы хранятся локально на вашем устройстве.</p></article>
  </div>
+ <div class="section-head"><div><h2>Дополнительное направление</h2><p>Короткий путеводитель по повседневным разговорам — отдельно от основной программы.</p></div></div><button class="module-row life-entry" data-action="go-life"><span class="module-num">↗</span><span><b>Переговоры в жизни</b><p>6 принципов • универсальный алгоритм • жизненные ситуации</p></span><span class="arrow">›</span></button>
  <div class="section-head"><div><h2>Начните с одного шага</h2><p>Выберите формат прохождения.</p></div></div>
  <div class="grid">
   <button class="card" data-action="format-workshop"><div class="card-top"><span class="symbol">◷</span><span class="pill">3 часа</span></div><h3>С ведущим</h3><p>Используйте модули как сопровождение очного практикума: задания, заметки, разборы.</p></button>
@@ -146,7 +148,7 @@ function homeView(){
  <div class="footer-note">Учебные материалы носят образовательный характер. Содержание не заменяет профессиональную юридическую, психологическую или иную специализированную консультацию.</div>`;
 }
 function learnView(){
- return `<div class="eyebrow">Учебная программа</div><h2>Модули обучения</h2><p class="lead">Двигайтесь последовательно или откройте нужную тему под свою задачу.</p><div class="module-list">${modules.map(m=>{
+ return `<div class="eyebrow">Основная программа</div><h2>Модули обучения</h2><p class="lead">8 модулей и 26 уроков основного курса. Дополнительное направление вынесено отдельно и не входит в эту программу.</p><button class="module-row life-entry" data-action="go-life"><span class="module-num">↗</span><span><b>Переговоры в жизни</b><p>Самостоятельный краткий путеводитель по повседневным разговорам</p></span><span class="arrow">›</span></button><div class="module-list">${modules.map(m=>{
   const count=m.lessons.filter((l,i)=>state.done.includes(`${m.id}-${i}`)).length;
   return `<button class="module-row" data-module="${m.id}"><span class="module-num">${String(m.id).padStart(2,"0")}</span><span><b>${esc(m.title)}</b><p>${esc(m.desc)} • ${count}/${m.lessons.length} уроков</p></span><span class="arrow">›</span></button>`
  }).join("")}</div>`;
@@ -1144,6 +1146,7 @@ document.addEventListener("click",e=>{
  if(a==="go-learn")setView("learn");
  if(a==="go-tools")setView("tools");
  if(a==="go-slides")setView("slides");
+ if(a==="go-life")setView("life");
  if(a==="format-workshop"){state.profile.format="workshop";if(saveState()){toast("Формат практикума выбран");setView("learn")}}
  if(a==="format-self"){state.profile.format="self";if(saveState()){toast("Самостоятельный формат выбран");setView("learn")}}
  if(a==="save-lesson"){const key=action.dataset.key;state.notes[key]=document.getElementById("lessonNote").value;if(saveState())toast("Заметка сохранена")}
