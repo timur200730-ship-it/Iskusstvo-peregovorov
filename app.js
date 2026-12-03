@@ -122,8 +122,29 @@ async function refreshCourseAccess(){
   window.__accessGate.ready=true;render();return;
  }
  let session=null;
- try{const result=await authClient.auth.getSession();session=result.data?.session||null;}
- catch(error){console.error("Auth session check failed",error);window.__accessGate.ready=true;window.__accessGate.session=null;window.__accessGate.message="Не удалось связаться с сервисом входа. Проверьте интернет и обновите страницу.";render();return;}
+ try{
+  const callbackUrl=new URL(window.location.href);
+  const authCode=callbackUrl.searchParams.get("code");
+  const tokenHash=callbackUrl.searchParams.get("token_hash");
+  const tokenType=callbackUrl.searchParams.get("type");
+  if(authCode){
+   const exchanged=await authClient.auth.exchangeCodeForSession(authCode);
+   if(exchanged.error) throw exchanged.error;
+   callbackUrl.searchParams.delete("code");
+   history.replaceState({},document.title,callbackUrl.pathname+callbackUrl.search+callbackUrl.hash);
+  } else if(tokenHash && tokenType){
+   const verified=await authClient.auth.verifyOtp({token_hash:tokenHash,type:tokenType});
+   if(verified.error) throw verified.error;
+   callbackUrl.searchParams.delete("token_hash");callbackUrl.searchParams.delete("type");
+   history.replaceState({},document.title,callbackUrl.pathname+callbackUrl.search+callbackUrl.hash);
+  }
+  const result=await authClient.auth.getSession();session=result.data?.session||null;
+ } catch(error){
+  console.error("Auth callback/session error",error);
+  window.__accessGate.ready=true;window.__accessGate.session=null;
+  window.__accessGate.message="Не удалось завершить вход по ссылке. Запросите новое письмо позже и откройте ссылку в том же браузере, где запускали приложение.";
+  render();return;
+ }
  window.__accessGate.session=session;
  window.__accessGate.allowed=false;window.__accessGate.isAdmin=false;window.__accessGate.license=null;
  if(!session){window.__accessGate.ready=true;render();return;}
