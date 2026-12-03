@@ -107,6 +107,91 @@ function toast(msg){const el=document.getElementById("toast");el.textContent=msg
 function allLessons(){return modules.flatMap(m=>m.lessons.map((l,i)=>({module:m,lesson:l,index:i,key:`${m.id}-${i}`})));}
 function progress(){const all=allLessons();return all.length?Math.round(state.done.length/all.length*100):0;}
 function setView(view){currentView=view;currentLesson=null;render();document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));window.scrollTo({top:0,behavior:"smooth"});}
+
+const SUPABASE_URL = "https://iofgyxnehduvlfqieypw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_TlDFaeDPLd_XqfglFIclOQ_M3Q-nfbg";
+const authClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window.__accessGate = {ready:false,allowed:false,session:null,license:null,isAdmin:false,codes:[],licenses:[],message:""};
+async function refreshCourseAccess(){
+ const {data:{session}}=await authClient.auth.getSession();
+ window.__accessGate.session=session;
+ window.__accessGate.allowed=false;window.__accessGate.isAdmin=false;window.__accessGate.license=null;
+ if(!session){window.__accessGate.ready=true;render();return;}
+ const [access,admin]=await Promise.all([
+  authClient.functions.invoke("course-access",{body:{action:"check"}}),
+  authClient.functions.invoke("admin-course-licenses",{body:{action:"list"}})
+ ]);
+ if(!access.error && access.data?.ok){window.__accessGate.allowed=true;window.__accessGate.license=access.data;}
+ if(!admin.error && admin.data?.ok){window.__accessGate.isAdmin=true;window.__accessGate.licenses=admin.data.licenses||[];window.__accessGate.allowed=true;}
+ window.__accessGate.ready=true;render();
+}
+function renderAccessGate(){
+ const g=window.__accessGate, app=document.getElementById("app");
+ if(!g.ready){app.innerHTML='<section class="access-card"><div class="access-mark">ЦП</div><h1>Проверяем доступ…</h1><p>Подождите немного.</p></section>';return;}
+ if(!g.session){
+  app.innerHTML='<section class="access-card"><div class="eyebrow">ЛИЧНЫЙ ДОСТУП</div><h1>Искусство эффективных переговоров</h1><p>Войдите по электронной почте. Мы отправим вам ссылку для безопасного входа.</p><form id="loginForm" class="access-form"><label>Электронная почта<input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label><button class="btn primary" type="submit">Получить ссылку для входа</button></form><p class="access-hint">После входа введите персональный код, полученный от организатора лекции.</p><p id="accessMessage" class="access-message" role="status"></p></section>';
+  return;
+ }
+ if(g.isAdmin && !g.license){
+  app.innerHTML=adminView();
+  return;
+ }
+ if(!g.allowed){
+  app.innerHTML='<section class="access-card"><div class="eyebrow">АКТИВАЦИЯ ДОСТУПА</div><h1>Добро пожаловать!</h1><p>Аккаунт: <b>'+esc(g.session.user.email||"")+'</b></p><p>Введите персональный код, который вы получили после лекции. Срок доступа — 3 месяца с момента активации.</p><form id="activateForm" class="access-form"><label>Персональный код<input name="code" required autocomplete="off" placeholder="NEG-XXXX-XXXX-XXXX"></label><button class="btn primary" type="submit">Активировать доступ</button></form><button class="btn ghost" type="button" data-auth-action="signout">Выйти из аккаунта</button><p id="accessMessage" class="access-message" role="status"></p></section>';
+  return;
+ }
+}
+async function callAdmin(action,payload={}){
+ const {data,error}=await authClient.functions.invoke("admin-course-licenses",{body:{action,...payload}});
+ if(error) throw error;
+ if(!data?.ok) throw new Error(data?.error||"Не удалось выполнить действие");
+ return data;
+}
+function adminView(){
+ const g=window.__accessGate;
+ const rows=(g.licenses||[]).map(x=>'<tr><td>'+esc(x.label||"—")+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.issued_at?new Date(x.issued_at).toLocaleDateString("ru-RU"):"—")+'</td><td>'+esc(x.expires_at?new Date(x.expires_at).toLocaleDateString("ru-RU"):"Не активирован")+'</td><td>'+(x.status!=="revoked"?'<button class="btn small ghost" data-admin-action="revoke" data-id="'+esc(x.id)+'">Отозвать</button>':'—')+'</td></tr>').join("");
+ return '<section class="access-card admin-access"><div class="eyebrow">АДМИНИСТРИРОВАНИЕ</div><h1>Доступы к практикуму</h1><p>Вы вошли как '+esc(g.session?.user?.email||"администратор")+'. Создавайте персональные коды и отслеживайте активации.</p><form id="generateCodesForm" class="access-form admin-generate"><label>Количество кодов<input type="number" name="count" min="1" max="100" value="10" required></label><label>Группа / пометка<input name="label" maxlength="100" placeholder="Лекция, дата, группа"></label><button class="btn primary" type="submit">Создать коды на 3 месяца</button></form>'+(g.codes?.length?'<div class="generated-codes"><b>Новые коды — сохраните их сейчас:</b><pre>'+esc(g.codes.join("\n"))+'</pre><button class="btn secondary" type="button" data-auth-action="copy-codes">Скопировать коды</button></div>':"")+'<h2>Список лицензий</h2><div class="table-wrap"><table class="license-table"><thead><tr><th>Группа</th><th>Статус</th><th>Создан</th><th>Действует до</th><th></th></tr></thead><tbody>'+(rows||"")+'</tbody></table></div><div class="admin-actions"><button class="btn secondary" data-admin-action="refresh">Обновить список</button><button class="btn ghost" data-auth-action="back-course">Перейти к курсу</button><button class="btn ghost" data-auth-action="signout">Выйти</button></div><p id="accessMessage" class="access-message" role="status"></p></section>';
+}
+async function initCourseAccess(){
+ await refreshCourseAccess();
+ authClient.auth.onAuthStateChange(()=>setTimeout(refreshCourseAccess,0));
+}
+document.addEventListener("submit",async e=>{
+ const form=e.target;
+ if(form.id==="loginForm"){
+  e.preventDefault();const email=new FormData(form).get("email").toString().trim();
+  const msg=document.getElementById("accessMessage");msg.textContent="Отправляем ссылку…";
+  const {error}=await authClient.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.href.split("#")[0]}});
+  msg.textContent=error?error.message:"Ссылка для входа отправлена на почту. Откройте письмо на этом устройстве.";
+ }
+ if(form.id==="activateForm"){
+  e.preventDefault();const code=new FormData(form).get("code").toString().trim();
+  const msg=document.getElementById("accessMessage");msg.textContent="Проверяем код…";
+  const {data,error}=await authClient.functions.invoke("course-access",{body:{action:"activate",code}});
+  if(error||!data?.ok){msg.textContent=({not_found:"Код не найден. Проверьте ввод.",already_activated:"Этот код уже использован другим аккаунтом.",revoked:"Этот код отозван.",expired:"Срок действия кода истёк.",rate_limited:"Слишком много попыток. Попробуйте позже.",account_already_has_access:"У этого аккаунта уже есть активный доступ."})[data?.reason]||"Не удалось активировать код. Проверьте его и попробуйте ещё раз.";return;}
+  window.__accessGate.allowed=true;window.__accessGate.license=data;render();toast("Доступ активирован на 3 месяца");
+ }
+ if(form.id==="generateCodesForm"){
+  e.preventDefault();const fd=new FormData(form);const msg=document.getElementById("accessMessage");msg.textContent="Создаём коды…";
+  try{const data=await callAdmin("generate",{count:Number(fd.get("count")),label:String(fd.get("label")||"")});window.__accessGate.codes=data.codes||[];const list=await callAdmin("list");window.__accessGate.licenses=list.licenses||[];render();}catch(err){msg.textContent=err.message;}
+ }
+});
+document.addEventListener("click",async e=>{
+ const auth=e.target.closest("[data-auth-action]");
+ if(auth){const a=auth.dataset.authAction;
+  if(a==="signout"){await authClient.auth.signOut();window.__accessGate={ready:true,allowed:false,session:null,license:null,isAdmin:false,codes:[],licenses:[]};render();}
+  if(a==="copy-codes" && window.__accessGate.codes?.length){await navigator.clipboard.writeText(window.__accessGate.codes.join("\n"));toast("Коды скопированы");}
+  if(a==="back-course"){currentView="home";render();}
+ }
+ const admin=e.target.closest("[data-admin-action]");
+ if(admin){const a=admin.dataset.adminAction;const msg=document.getElementById("accessMessage");
+  try{if(a==="refresh"){const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
+   if(a==="revoke" && confirm("Отозвать этот код?")){await callAdmin("revoke",{id:admin.dataset.id});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
+   render();
+  }catch(err){if(msg)msg.textContent=err.message;}
+ }
+});
+
 function render(){
  applyTheme();
  const app=document.getElementById("app");
@@ -1193,7 +1278,7 @@ document.addEventListener("change",e=>{if(e.target?.id==="backupFile"){importBac
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSlideViewer();});
 document.getElementById("slideViewerClose")?.addEventListener("click",closeSlideViewer);
 document.querySelector(".slide-viewer-x")?.addEventListener("click",closeSlideViewer);
-render();
+initCourseAccess();
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById("installBtn");b.hidden=false;});
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredPrompt){toast("Откройте меню браузера и выберите «Добавить на экран Домой»");return;}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>navigator.serviceWorker.ready.then(()=>reg.active?.postMessage({type:"CACHE_OPTIONAL"}))).catch(error=>console.warn("Offline support could not be initialized:",error)));
