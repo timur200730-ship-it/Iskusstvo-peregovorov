@@ -207,13 +207,16 @@ document.addEventListener("click",async e=>{
  const admin=e.target.closest("[data-admin-action]");
  if(admin){const a=admin.dataset.adminAction;const msg=document.getElementById("accessMessage");
   try{if(a==="refresh"){const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
-   if(a==="revoke" && confirm("Отозвать этот код?")){await callAdmin("revoke",{id:admin.dataset.id});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}\n   if(a==="extend"){await callAdmin("extend",{id:admin.dataset.id,months:3});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
+   if(a==="revoke" && confirm("Отозвать этот код?")){await callAdmin("revoke",{id:admin.dataset.id});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
+   if(a==="extend"){await callAdmin("extend",{id:admin.dataset.id,months:3});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
    render();
   }catch(err){if(msg)msg.textContent=err.message;}
  }
 });
 
 function render(){
+ if(window.__accessGate && !window.__accessGate.allowed){renderAccessGate();return;}
+ if(currentView==="admin"){document.getElementById("app").innerHTML=adminView();return;}
  applyTheme();
  const app=document.getElementById("app");
  if(currentView==="home") app.innerHTML=homeView();
