@@ -121,7 +121,9 @@ async function refreshCourseAccess(){
   }
   window.__accessGate.ready=true;render();return;
  }
- const {data:{session}}=await authClient.auth.getSession();
+ let session=null;
+ try{const result=await authClient.auth.getSession();session=result.data?.session||null;}
+ catch(error){console.error("Auth session check failed",error);window.__accessGate.ready=true;window.__accessGate.session=null;window.__accessGate.message="Не удалось связаться с сервисом входа. Проверьте интернет и обновите страницу.";render();return;}
  window.__accessGate.session=session;
  window.__accessGate.allowed=false;window.__accessGate.isAdmin=false;window.__accessGate.license=null;
  if(!session){window.__accessGate.ready=true;render();return;}
@@ -147,7 +149,7 @@ function renderAccessGate(){
  const g=window.__accessGate, app=document.getElementById("app");
  if(!g.ready){app.innerHTML='<section class="access-card"><div class="access-mark">ЦП</div><h1>Проверяем доступ…</h1><p>Подождите немного.</p></section>';return;}
  if(!g.session){
-  app.innerHTML='<section class="access-card"><div class="eyebrow">ЛИЧНЫЙ ДОСТУП</div><h1>Искусство эффективных переговоров</h1><p>Войдите по электронной почте. Мы отправим вам ссылку для безопасного входа.</p><form id="loginForm" class="access-form"><label>Электронная почта<input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label><button class="btn primary" type="submit">Получить ссылку для входа</button></form><p class="access-hint">После входа введите персональный код, полученный от организатора лекции.</p><p id="accessMessage" class="access-message" role="status"></p></section>';
+  app.innerHTML='<section class="access-card"><div class="eyebrow">ЛИЧНЫЙ ДОСТУП</div><h1>Искусство эффективных переговоров</h1><p>Войдите по электронной почте. Мы отправим вам ссылку для безопасного входа.</p><form id="loginForm" class="access-form"><label>Электронная почта<input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label><button class="btn primary" type="submit">Получить ссылку для входа</button></form><p class="access-hint">После входа введите персональный код, полученный от организатора лекции.</p><p id="accessMessage" class="access-message" role="status">'+esc(g.message||"")+'</p></section>';
   return;
  }
  if(g.isAdmin && !g.license){
@@ -1297,7 +1299,13 @@ document.addEventListener("change",e=>{if(e.target?.id==="backupFile"){importBac
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSlideViewer();});
 document.getElementById("slideViewerClose")?.addEventListener("click",closeSlideViewer);
 document.querySelector(".slide-viewer-x")?.addEventListener("click",closeSlideViewer);
-initCourseAccess();
+render();
+initCourseAccess().catch(error=>{
+ console.error("Course access initialization failed",error);
+ window.__accessGate.ready=true;
+ window.__accessGate.message="Не удалось проверить доступ. Обновите страницу или попробуйте позже.";
+ render();
+});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById("installBtn");b.hidden=false;});
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredPrompt){toast("Откройте меню браузера и выберите «Добавить на экран Домой»");return;}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>navigator.serviceWorker.ready.then(()=>reg.active?.postMessage({type:"CACHE_OPTIONAL"}))).catch(error=>console.warn("Offline support could not be initialized:",error)));
