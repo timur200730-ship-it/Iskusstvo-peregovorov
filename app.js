@@ -110,15 +110,21 @@ function setView(view){currentView=view;currentLesson=null;render();document.que
 
 const SUPABASE_URL = "https://iofgyxnehduvlfqieypw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_TlDFaeDPLd_XqfglFIclOQ_M3Q-nfbg";
-const authClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const authClient = window.supabase ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
 window.__accessGate = {ready:false,allowed:false,session:null,license:null,isAdmin:false,codes:[],licenses:[],message:""};
 async function refreshCourseAccess(){
+ const cacheKey="cp-course-entitlement-v1";
+ let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch(_){}
+ if(!authClient){
+  if(cached?.isAdmin || (cached?.expires_at && new Date(cached.expires_at)>new Date())){
+   window.__accessGate.allowed=true;window.__accessGate.isAdmin=!!cached.isAdmin;window.__accessGate.license={expires_at:cached.expires_at,offline:true};
+  }
+  window.__accessGate.ready=true;render();return;
+ }
  const {data:{session}}=await authClient.auth.getSession();
  window.__accessGate.session=session;
  window.__accessGate.allowed=false;window.__accessGate.isAdmin=false;window.__accessGate.license=null;
  if(!session){window.__accessGate.ready=true;render();return;}
- const cacheKey="cp-course-entitlement-v1";
- let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch(_){}
  const [access,admin]=await Promise.all([
   authClient.functions.invoke("course-access",{body:{action:"check"}}),
   authClient.functions.invoke("admin-course-licenses",{body:{action:"list"}})
@@ -131,7 +137,7 @@ async function refreshCourseAccess(){
   window.__accessGate.isAdmin=true;window.__accessGate.licenses=admin.data.licenses||[];window.__accessGate.allowed=true;
   cached={...(cached||{}),isAdmin:true};localStorage.setItem(cacheKey,JSON.stringify(cached));
  }
- if((access.error||admin.error) && cached?.expires_at && new Date(cached.expires_at)>new Date()){
+ if((access.error||admin.error) && (cached?.isAdmin || (cached?.expires_at && new Date(cached.expires_at)>new Date()))){
   window.__accessGate.allowed=true;window.__accessGate.license={expires_at:cached.expires_at,offline:true};
   if(cached.isAdmin)window.__accessGate.isAdmin=true;
  }
