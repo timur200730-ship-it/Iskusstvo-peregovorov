@@ -176,7 +176,7 @@ function renderAccessGate(){
  if(!g.ready){app.innerHTML='<section class="access-card"><div class="access-mark">ЦП</div><h1>Проверяем доступ…</h1><p>Подождите немного.</p></section>';return;}
  if(!g.session){
   if(g.adminLoginMode){
-   app.innerHTML='<section class="access-card"><div class="eyebrow">ВХОД АДМИНИСТРАТОРА</div><h1>Панель управления</h1><p>Вход администратора по электронной почте.</p><form id="loginForm" class="access-form"><label>Электронная почта<input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label><button class="btn primary" type="submit">Получить ссылку для входа</button></form><button class="btn ghost" type="button" data-auth-action="participant-login">Вернуться к входу по коду</button><p id="accessMessage" class="access-message" role="status">'+esc(g.message||"")+'</p></section>';
+   app.innerHTML='<section class="access-card"><div class="eyebrow">ВХОД АДМИНИСТРАТОРА</div><h1>Панель управления</h1><p>Вход по электронной почте и паролю. Если пароль ещё не создан, используйте одноразовую ссылку из письма.</p><form id="loginForm" class="access-form"><label>Электронная почта<input type="email" name="email" required autocomplete="username" placeholder="name@example.com"></label><label>Пароль<input type="password" name="password" autocomplete="current-password" placeholder="Введите пароль"></label><button class="btn primary" type="submit">Войти в панель</button><button class="btn ghost" type="button" data-auth-action="send-admin-link">Получить одноразовую ссылку</button></form><button class="btn ghost" type="button" data-auth-action="participant-login">Вернуться к входу по коду</button><p id="accessMessage" class="access-message" role="status">'+esc(g.message||"")+"</p></section>";
    return;
   }
   app.innerHTML='<section class="access-card"><div class="eyebrow">ЛИЧНЫЙ ДОСТУП</div><h1>Искусство эффективных переговоров</h1><p>Введите персональный код, полученный от организатора лекции. Один код можно использовать для повторного входа на другом устройстве, пока действует доступ.</p><form id="codeLoginForm" class="access-form"><label>Персональный код<input name="code" required autocomplete="off" placeholder="NEG-XXXX-XXXX-XXXX"></label><button class="btn primary" type="submit">Войти в практикум</button></form><button class="btn ghost" type="button" data-auth-action="admin-login">Вход администратора</button><p id="accessMessage" class="access-message" role="status">'+esc(g.message||"")+'</p></section>';
@@ -200,7 +200,7 @@ async function callAdmin(action,payload={}){
 function adminView(){
  const g=window.__accessGate;
  const rows=(g.licenses||[]).map(x=>'<tr><td>'+esc(x.label||"—")+'</td><td>'+esc(x.email||"Не активирован")+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.issued_at?new Date(x.issued_at).toLocaleDateString("ru-RU"):"—")+'</td><td>'+esc(x.expires_at?new Date(x.expires_at).toLocaleDateString("ru-RU"):"Не активирован")+'</td><td>'+(x.status!=="revoked"?(x.user_id?'<button class="btn small secondary" data-admin-action="extend" data-id="'+esc(x.id)+'">+3 мес.</button> ':"")+'<button class="btn small ghost" data-admin-action="revoke" data-id="'+esc(x.id)+'">Отозвать</button>':'—')+'</td></tr>').join("");
- return '<section class="access-card admin-access"><div class="eyebrow">АДМИНИСТРИРОВАНИЕ</div><h1>Доступы к практикуму</h1><p>Вы вошли как '+esc(g.session?.user?.email||"администратор")+'. Создавайте персональные коды и отслеживайте активации.</p><form id="generateCodesForm" class="access-form admin-generate"><label>Количество кодов<input type="number" name="count" min="1" max="100" value="10" required></label><label>Группа / пометка<input name="label" maxlength="100" placeholder="Лекция, дата, группа"></label><button class="btn primary" type="submit">Создать коды на 3 месяца</button></form>'+(g.codes?.length?'<div class="generated-codes"><b>Новые коды — сохраните их сейчас:</b><pre>'+esc(g.codes.join("\n"))+'</pre><button class="btn secondary" type="button" data-auth-action="copy-codes">Скопировать коды</button></div>':"")+'<h2>Список лицензий</h2><div class="table-wrap"><table class="license-table"><thead><tr><th>Группа</th><th>Участник</th><th>Статус</th><th>Создан</th><th>Действует до</th><th></th></tr></thead><tbody>'+(rows||"")+'</tbody></table></div><div class="admin-actions"><button class="btn secondary" data-admin-action="refresh">Обновить список</button><button class="btn ghost" data-auth-action="back-course">Перейти к курсу</button><button class="btn ghost" data-auth-action="signout">Выйти</button></div><p id="accessMessage" class="access-message" role="status"></p></section>';
+ return '<section class="access-card admin-access"><div class="eyebrow">АДМИНИСТРИРОВАНИЕ</div><h1>Доступы к практикуму</h1><p>Вы вошли как '+esc(g.session?.user?.email||"администратор")+'. Создавайте персональные коды и отслеживайте активации.</p><form id="adminPasswordForm" class="access-form"><label>Новый пароль администратора<input type="password" name="password" minlength="10" required autocomplete="new-password" placeholder="Не менее 10 символов"></label><button class="btn secondary" type="submit">Установить / изменить пароль</button></form><form id="generateCodesForm" class="access-form admin-generate"><label>Количество кодов<input type="number" name="count" min="1" max="100" value="10" required></label><label>Группа / пометка<input name="label" maxlength="100" placeholder="Лекция, дата, группа"></label><button class="btn primary" type="submit">Создать коды на 3 месяца</button></form>'+(g.codes?.length?'<div class="generated-codes"><b>Новые коды — сохраните их сейчас:</b><pre>'+esc(g.codes.join("\n"))+'</pre><button class="btn secondary" type="button" data-auth-action="copy-codes">Скопировать коды</button></div>':"")+'<h2>Список лицензий</h2><div class="table-wrap"><table class="license-table"><thead><tr><th>Группа</th><th>Участник</th><th>Статус</th><th>Создан</th><th>Действует до</th><th></th></tr></thead><tbody>'+(rows||"")+'</tbody></table></div><div class="admin-actions"><button class="btn secondary" data-admin-action="refresh">Обновить список</button><button class="btn ghost" data-auth-action="back-course">Перейти к курсу</button><button class="btn ghost" data-auth-action="signout">Выйти</button></div><p id="accessMessage" class="access-message" role="status"></p></section>';
 }
 async function initCourseAccess(){
  await refreshCourseAccess();
@@ -218,10 +218,19 @@ document.addEventListener("submit",async e=>{
   render();toast(data.activated_at===data.expires_at?"Доступ активирован":"Доступ подтверждён");
  }
  if(form.id==="loginForm"){
-  e.preventDefault();const email=new FormData(form).get("email").toString().trim();
-  const msg=document.getElementById("accessMessage");msg.textContent="Отправляем ссылку…";
-  const {error}=await authClient.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://timur200730-ship-it.github.io/Iskusstvo-peregovorov/"}});
-  msg.textContent=error?error.message:"Ссылка для входа отправлена на почту. Откройте письмо на этом устройстве.";
+  e.preventDefault();const fd=new FormData(form);const email=fd.get("email").toString().trim();const password=fd.get("password").toString();
+  const msg=document.getElementById("accessMessage");msg.textContent="Проверяем данные…";
+  if(!password){msg.textContent="Введите пароль или запросите одноразовую ссылку.";return;}
+  const {data,error}=await authClient.auth.signInWithPassword({email,password});
+  if(error){msg.textContent="Не удалось войти. Проверьте почту и пароль. Если пароль ещё не установлен, запросите одноразовую ссылку после снятия ограничения почты.";return;}
+  window.__accessGate.session=data.session;await refreshCourseAccess();
+ }
+ if(form.id==="adminPasswordForm"){
+  e.preventDefault();const password=new FormData(form).get("password").toString();const msg=document.getElementById("accessMessage");
+  if(password.length<10){msg.textContent="Пароль должен содержать не менее 10 символов.";return;}
+  msg.textContent="Сохраняем пароль…";const {error}=await authClient.auth.updateUser({password});
+  msg.textContent=error?"Не удалось изменить пароль: "+error.message:"Пароль администратора установлен. В следующий раз входите по почте и паролю.";
+  if(!error)form.reset();
  }
  if(form.id==="activateForm"){
   e.preventDefault();const code=new FormData(form).get("code").toString().trim();
@@ -240,6 +249,7 @@ document.addEventListener("click",async e=>{
  if(auth){const a=auth.dataset.authAction;
   if(a==="admin-login"){window.__accessGate.adminLoginMode=true;renderAccessGate();}
   if(a==="participant-login"){window.__accessGate.adminLoginMode=false;renderAccessGate();}
+  if(a==="send-admin-link"){const email=document.querySelector("#loginForm [name=email]")?.value.trim();const msg=document.getElementById("accessMessage");if(!email){msg.textContent="Сначала укажите электронную почту.";return;}msg.textContent="Отправляем одноразовую ссылку…";const {error}=await authClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:"https://timur200730-ship-it.github.io/Iskusstvo-peregovorov/"}});msg.textContent=error?error.message:"Ссылка отправлена. Откройте письмо на этом устройстве."}
   if(a==="signout"){await authClient.auth.signOut();window.__accessGate={ready:true,allowed:false,session:null,license:null,isAdmin:false,codes:[],licenses:[]};render();}
   if(a==="copy-codes" && window.__accessGate.codes?.length){await navigator.clipboard.writeText(window.__accessGate.codes.join("\n"));toast("Коды скопированы");}
   if(a==="back-course"){currentView="home";render();}
