@@ -117,12 +117,24 @@ async function refreshCourseAccess(){
  window.__accessGate.session=session;
  window.__accessGate.allowed=false;window.__accessGate.isAdmin=false;window.__accessGate.license=null;
  if(!session){window.__accessGate.ready=true;render();return;}
+ const cacheKey="cp-course-entitlement-v1";
+ let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||"null");}catch(_){}
  const [access,admin]=await Promise.all([
   authClient.functions.invoke("course-access",{body:{action:"check"}}),
   authClient.functions.invoke("admin-course-licenses",{body:{action:"list"}})
  ]);
- if(!access.error && access.data?.ok){window.__accessGate.allowed=true;window.__accessGate.license=access.data;}
- if(!admin.error && admin.data?.ok){window.__accessGate.isAdmin=true;window.__accessGate.licenses=admin.data.licenses||[];window.__accessGate.allowed=true;}
+ if(!access.error && access.data?.ok){
+  window.__accessGate.allowed=true;window.__accessGate.license=access.data;
+  cached={expires_at:access.data.expires_at,isAdmin:false};localStorage.setItem(cacheKey,JSON.stringify(cached));
+ }
+ if(!admin.error && admin.data?.ok){
+  window.__accessGate.isAdmin=true;window.__accessGate.licenses=admin.data.licenses||[];window.__accessGate.allowed=true;
+  cached={...(cached||{}),isAdmin:true};localStorage.setItem(cacheKey,JSON.stringify(cached));
+ }
+ if((access.error||admin.error) && cached?.expires_at && new Date(cached.expires_at)>new Date()){
+  window.__accessGate.allowed=true;window.__accessGate.license={expires_at:cached.expires_at,offline:true};
+  if(cached.isAdmin)window.__accessGate.isAdmin=true;
+ }
  window.__accessGate.ready=true;render();
 }
 function renderAccessGate(){
