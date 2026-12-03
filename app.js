@@ -172,7 +172,7 @@ function adminView(){
 }
 async function initCourseAccess(){
  await refreshCourseAccess();
- authClient.auth.onAuthStateChange(()=>setTimeout(refreshCourseAccess,0));
+ if(authClient)authClient.auth.onAuthStateChange(()=>setTimeout(refreshCourseAccess,0));
 }
 document.addEventListener("submit",async e=>{
  const form=e.target;
