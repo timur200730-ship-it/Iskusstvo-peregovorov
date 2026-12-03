@@ -181,7 +181,7 @@ document.addEventListener("submit",async e=>{
  if(form.id==="loginForm"){
   e.preventDefault();const email=new FormData(form).get("email").toString().trim();
   const msg=document.getElementById("accessMessage");msg.textContent="Отправляем ссылку…";
-  const {error}=await authClient.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.href.split("#")[0]}});
+  const {error}=await authClient.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://timur200730-ship-it.github.io/Iskusstvo-peregovorov/"}});
   msg.textContent=error?error.message:"Ссылка для входа отправлена на почту. Откройте письмо на этом устройстве.";
  }
  if(form.id==="activateForm"){
