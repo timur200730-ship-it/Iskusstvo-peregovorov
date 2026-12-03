@@ -147,7 +147,12 @@ async function refreshCourseAccess(){
  }
  window.__accessGate.session=session;
  window.__accessGate.allowed=false;window.__accessGate.isAdmin=false;window.__accessGate.license=null;
- if(!session){window.__accessGate.ready=true;render();return;}
+ if(!session){
+  if(cached?.expires_at && new Date(cached.expires_at)>new Date()){
+   window.__accessGate.allowed=true;window.__accessGate.license={expires_at:cached.expires_at,license_id:cached.license_id,offline:true};
+  }
+  window.__accessGate.ready=true;render();return;
+ }
  const [access,admin]=await Promise.all([
   authClient.functions.invoke("course-access",{body:{action:"check"}}),
   authClient.functions.invoke("admin-course-licenses",{body:{action:"list"}})
@@ -170,7 +175,11 @@ function renderAccessGate(){
  const g=window.__accessGate, app=document.getElementById("app");
  if(!g.ready){app.innerHTML='<section class="access-card"><div class="access-mark">ЦП</div><h1>Проверяем доступ…</h1><p>Подождите немного.</p></section>';return;}
  if(!g.session){
-  app.innerHTML='<section class="access-card"><div class="eyebrow">ЛИЧНЫЙ ДОСТУП</div><h1>Искусство эффективных переговоров</h1><p>Войдите по электронной почте. Мы отправим вам ссылку для безопасного входа.</p><form id="loginForm" class="access-form"><label>Электронная почта<input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label><button class="btn primary" type="submit">Получить ссылку для входа</button></form><p class="access-hint">После входа введите персональный код, полученный от организатора лекции.</p><p id="accessMessage" class="access-message" role="status">'+esc(g.message||"")+'</p></section>';
+  if(g.adminLoginMode){
+   app.innerHTML='<section class="access-card"><div class="eyebrow">ВХОД АДМИНИСТРАТОРА</div><h1>Панель управления</h1><p>Вход администратора по электронной почте.</p><form id="loginForm" class="access-form"><label>Электронная почта<input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label><button class="btn primary" type="submit">Получить ссылку для входа</button></form><button class="btn ghost" type="button" data-auth-action="participant-login">Вернуться к входу по коду</button><p id="accessMessage" class="access-message" role="status">'+esc(g.message||"")+'</p></section>';
+   return;
+  }
+  app.innerHTML='<section class="access-card"><div class="eyebrow">ЛИЧНЫЙ ДОСТУП</div><h1>Искусство эффективных переговоров</h1><p>Введите персональный код, полученный от организатора лекции. Один код можно использовать для повторного входа на другом устройстве, пока действует доступ.</p><form id="codeLoginForm" class="access-form"><label>Персональный код<input name="code" required autocomplete="off" placeholder="NEG-XXXX-XXXX-XXXX"></label><button class="btn primary" type="submit">Войти в практикум</button></form><button class="btn ghost" type="button" data-auth-action="admin-login">Вход администратора</button><p id="accessMessage" class="access-message" role="status">'+esc(g.message||"")+'</p></section>';
   return;
  }
  if(g.isAdmin && !g.license){
@@ -199,6 +208,15 @@ async function initCourseAccess(){
 }
 document.addEventListener("submit",async e=>{
  const form=e.target;
+ if(form.id==="codeLoginForm"){
+  e.preventDefault();const code=new FormData(form).get("code").toString().trim();
+  const msg=document.getElementById("accessMessage");msg.textContent="Проверяем персональный код…";
+  const {data,error}=await authClient.functions.invoke("code-access",{body:{code}});
+  if(error||!data?.ok){msg.textContent=({not_found:"Код не найден. Проверьте ввод.",revoked:"Этот код отозван.",expired:"Срок доступа истёк.",rate_limited:"Слишком много попыток. Попробуйте позже."})[data?.reason]||"Не удалось проверить код. Попробуйте ещё раз.";return;}
+  window.__accessGate.allowed=true;window.__accessGate.license=data;window.__accessGate.session=null;
+  localStorage.setItem("cp-course-entitlement-v1",JSON.stringify({expires_at:data.expires_at,isAdmin:false,license_id:data.license_id,code}));
+  render();toast(data.activated_at===data.expires_at?"Доступ активирован":"Доступ подтверждён");
+ }
  if(form.id==="loginForm"){
   e.preventDefault();const email=new FormData(form).get("email").toString().trim();
   const msg=document.getElementById("accessMessage");msg.textContent="Отправляем ссылку…";
@@ -220,6 +238,8 @@ document.addEventListener("submit",async e=>{
 document.addEventListener("click",async e=>{
  const auth=e.target.closest("[data-auth-action]");
  if(auth){const a=auth.dataset.authAction;
+  if(a==="admin-login"){window.__accessGate.adminLoginMode=true;renderAccessGate();}
+  if(a==="participant-login"){window.__accessGate.adminLoginMode=false;renderAccessGate();}
   if(a==="signout"){await authClient.auth.signOut();window.__accessGate={ready:true,allowed:false,session:null,license:null,isAdmin:false,codes:[],licenses:[]};render();}
   if(a==="copy-codes" && window.__accessGate.codes?.length){await navigator.clipboard.writeText(window.__accessGate.codes.join("\n"));toast("Коды скопированы");}
   if(a==="back-course"){currentView="home";render();}
