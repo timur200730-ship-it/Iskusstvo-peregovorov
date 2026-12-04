@@ -241,7 +241,7 @@ document.addEventListener("submit",async e=>{
  }
  if(form.id==="generateCodesForm"){
   e.preventDefault();const fd=new FormData(form);const msg=document.getElementById("accessMessage");msg.textContent="Создаём коды…";
-  try{const data=await callAdmin("generate",{count:Number(fd.get("count")),label:String(fd.get("label")||"")});window.__accessGate.codes=data.codes||[];const list=await callAdmin("list");window.__accessGate.licenses=list.licenses||[];render();}catch(err){msg.textContent=err.message;}
+  try{const data=await callAdmin("generate",{count:Number(fd.get("count")),label:String(fd.get("label")||"")});if(!Array.isArray(data.codes)||!data.codes.length)throw new Error("Сервер создал запись, но не вернул сами коды. Не нажимайте генерацию повторно — обновите список и обратитесь к администратору.");window.__accessGate.codes=data.codes;const list=await callAdmin("list");window.__accessGate.licenses=list.licenses||[];document.getElementById("app").innerHTML=adminView();toast("Создано кодов: "+data.codes.length+". Скопируйте и сохраните их сейчас.");}catch(err){msg.textContent=err.message;}
  }
 });
 document.addEventListener("click",async e=>{
