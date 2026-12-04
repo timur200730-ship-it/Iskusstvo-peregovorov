@@ -258,7 +258,7 @@ document.addEventListener("click",async e=>{
  const admin=e.target.closest("[data-admin-action]");
  if(admin){const a=admin.dataset.adminAction;const msg=document.getElementById("accessMessage");
   try{if(a==="refresh"){const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
-   if(a==="mark-sent"||a==="mark-unsent"){await callAdmin(a,{id:admin.dataset.id});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
+   if(a==="mark-sent"||a==="mark-unsent"){await callAdmin(a==="mark-sent"?"mark_sent":"mark_unsent",{id:admin.dataset.id});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
    if(a==="revoke" && confirm("Отозвать этот код?")){await callAdmin("revoke",{id:admin.dataset.id});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
    if(a==="extend"){await callAdmin("extend",{id:admin.dataset.id,months:3});const d=await callAdmin("list");window.__accessGate.licenses=d.licenses||[];}
    render();
